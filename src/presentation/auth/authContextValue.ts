@@ -1,9 +1,13 @@
 import { createContext } from 'react'
 
-import type { AuthSession, LoginCredentials } from '../../domain/auth/session'
+import type { AuthenticatedUser, AuthSession, LoginCredentials } from '../../domain/auth/session'
 
 export interface AuthContextValue {
   session: AuthSession | null
+  user: AuthenticatedUser | null
+  isLoadingSession: boolean
+  isAdmin: boolean
+  accessDenied: boolean
   login: (credentials: LoginCredentials) => Promise<void>
   logout: () => void
 }

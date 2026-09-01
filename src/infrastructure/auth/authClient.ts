@@ -1,5 +1,11 @@
-import type { AuthSession, LoginCredentials, TokenResponse } from '../../domain/auth/session'
+import type {
+  AuthenticatedUser,
+  AuthSession,
+  LoginCredentials,
+  TokenResponse,
+} from '../../domain/auth/session'
 import { apiConfig } from '../http/apiConfig'
+import { authenticatedFetch } from '../http/authenticatedFetch'
 import { HttpError } from '../http/httpError'
 
 function isTokenResponse(value: unknown): value is TokenResponse {
@@ -50,5 +56,42 @@ export async function login(credentials: LoginCredentials): Promise<AuthSession>
     accessToken: body.access_token,
     refreshToken: body.refresh_token,
     expiresAt: Date.now() + body.expires_in * 1000,
+  }
+}
+
+interface MeResponse {
+  user_id: string
+  email: string
+  role_id: string[]
+}
+
+function isMeResponse(value: unknown): value is MeResponse {
+  if (!value || typeof value !== 'object') {
+    return false
+  }
+
+  const response = value as Record<string, unknown>
+  return typeof response.user_id === 'string'
+    && typeof response.email === 'string'
+    && Array.isArray(response.role_id)
+    && response.role_id.every((permissionId) => typeof permissionId === 'string')
+}
+
+export async function getAuthenticatedUser(): Promise<AuthenticatedUser> {
+  const response = await authenticatedFetch(`${apiConfig.authBaseUrl}/auth/api/me`)
+
+  if (!response.ok) {
+    throw new HttpError(response.status, await getErrorMessage(response))
+  }
+
+  const body: unknown = await response.json()
+  if (!isMeResponse(body)) {
+    throw new HttpError(response.status, 'El servicio devolvió una identidad inválida.')
+  }
+
+  return {
+    userId: body.user_id,
+    email: body.email,
+    permissionIds: body.role_id,
   }
 }

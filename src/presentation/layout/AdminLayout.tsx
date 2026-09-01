@@ -1,5 +1,7 @@
 import type { MouseEvent, ReactNode } from 'react'
 
+import { HealthStatus } from '../components/HealthStatus'
+
 export interface NavigationItem {
   path: string
   label: string
@@ -11,6 +13,8 @@ interface AdminLayoutProps {
   currentPath: string
   navigationItems: NavigationItem[]
   onNavigate: (path: string) => void
+  userEmail?: string
+  onLogout: () => void
 }
 
 export function AdminLayout({
@@ -18,6 +22,8 @@ export function AdminLayout({
   currentPath,
   navigationItems,
   onNavigate,
+  userEmail,
+  onLogout,
 }: AdminLayoutProps) {
   const handleNavigation = (event: MouseEvent<HTMLAnchorElement>, path: string) => {
     event.preventDefault()
@@ -51,6 +57,12 @@ export function AdminLayout({
             ))}
           </ul>
         </nav>
+
+        <div className="session-summary">
+          <HealthStatus />
+          <span>{userEmail}</span>
+          <button type="button" onClick={onLogout}>Cerrar sesión</button>
+        </div>
       </aside>
 
       <main className="main-content">{children}</main>

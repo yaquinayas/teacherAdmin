@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 import { AdminLayout, type NavigationItem } from '../layout/AdminLayout'
 import { useAuth } from '../auth/useAuth'
 import { LoginPage } from '../pages/LoginPage'
+import { AccessDeniedPage } from '../pages/AccessDeniedPage'
+import { SessionLoadingPage } from '../pages/SessionLoadingPage'
 import { ModulePage } from '../pages/ModulePage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 
@@ -38,7 +40,7 @@ function normalizePath(pathname: string) {
 }
 
 export function AppRouter() {
-  const { session } = useAuth()
+  const { accessDenied, isAdmin, isLoadingSession, logout, session, user } = useAuth()
   const [currentPath, setCurrentPath] = useState(() => normalizePath(window.location.pathname))
 
   useEffect(() => {
@@ -61,6 +63,14 @@ export function AppRouter() {
     return <LoginPage />
   }
 
+  if (isLoadingSession) {
+    return <SessionLoadingPage />
+  }
+
+  if (!isAdmin || accessDenied) {
+    return <AccessDeniedPage email={user?.email} onLogout={logout} />
+  }
+
   const activeItem = navigationItems.find((item) => item.path === currentPath)
 
   return (
@@ -68,6 +78,8 @@ export function AppRouter() {
       currentPath={currentPath}
       navigationItems={navigationItems}
       onNavigate={navigate}
+      userEmail={user?.email}
+      onLogout={logout}
     >
       {activeItem ? (
         <ModulePage title={activeItem.label} description={activeItem.description} />

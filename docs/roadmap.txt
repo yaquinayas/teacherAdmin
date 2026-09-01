@@ -53,20 +53,20 @@ Alcanzables:
   necesariamente uniformes.
 - [COMPLETADO] almacenamiento de access_token, refresh_token y expires_in para el flujo de
   sesión local.
-- interceptor HTTP para adjuntar Authorization: Bearer <JWT>.
-- consulta de identidad mediante GET /auth/api/me, tratando user_id y email
+- [COMPLETADO] interceptor HTTP para adjuntar Authorization: Bearer <JWT>.
+- [COMPLETADO] consulta de identidad mediante GET /auth/api/me, tratando user_id y email
   como identidad autenticada y role_id como lista de UUID de permisos.
-- guard de rutas protegidas con comprobación temporal de UUID administrativos
+- [COMPLETADO] guard de rutas protegidas con comprobación temporal de UUID administrativos
   configurados y redirección a acceso denegado.
-- renovación anticipada usando exp/expires_in y POST /auth/api/refresh; después
+- [COMPLETADO] renovación anticipada usando exp/expires_in y POST /auth/api/refresh; después
   de un único 401, reintentar tras renovar y sustituir ambos tokens.
-- cierre de sesión local cuando refresh responda 401; el backend no dispone de
+- [COMPLETADO] cierre de sesión local cuando refresh responda 401; el backend no dispone de
   endpoint de logout ni revocación de sesiones.
-- manejo de 403 por permiso insuficiente y ocultado de módulos administrativos,
+- [COMPLETADO] manejo de 403 por permiso insuficiente y ocultado de módulos administrativos,
   sin considerar este ocultado una medida de autorización.
-- comprobación básica de disponibilidad con GET /health/ping, cuya respuesta
+- [COMPLETADO] comprobación básica de disponibilidad con GET /health/ping, cuya respuesta
   200 es "pong" y no garantiza conexión con PostgreSQL.
-- estado de carga, error y fallback mínimo en la pantalla de autenticación.
+- [COMPLETADO] estado de carga, error y fallback mínimo en la pantalla de autenticación.
 
 Entregable principal:
 - sesión autenticada funcional y acceso visual restringido temporalmente por

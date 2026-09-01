@@ -10,7 +10,7 @@
 body { margin: 0; min-width: 320px; min-height: 100vh; }
 button, a { font: inherit; }
 .admin-layout { display: grid; grid-template-columns: 17rem minmax(0, 1fr); min-height: 100vh; }
-.sidebar { padding: 1.5rem 1rem; color: #eef2ff; background: #172033; }
+.sidebar { display: flex; flex-direction: column; padding: 1.5rem 1rem; color: #eef2ff; background: #172033; }
 .brand { display: flex; align-items: center; gap: .75rem; padding: 0 .5rem 1.5rem; border-bottom: 1px solid #35405a; }
 .brand-mark { display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border-radius: .65rem; color: #172033; background: #a5b4fc; font-weight: 800; }
 .brand strong, .brand span { display: block; }
@@ -19,6 +19,13 @@ button, a { font: inherit; }
 .navigation-link { display: block; padding: .75rem .85rem; border-radius: .5rem; color: #cbd3e5; text-decoration: none; }
 .navigation-link:hover, .navigation-link:focus-visible { color: #fff; background: #28344d; outline: none; }
 .navigation-link.active { color: #172033; background: #eef2ff; font-weight: 700; }
+.session-summary { margin-top: auto; padding: 1rem .5rem 0; border-top: 1px solid #35405a; }
+.session-summary span { display: block; overflow: hidden; margin-bottom: .6rem; color: #aeb8cf; font-size: .8rem; text-overflow: ellipsis; }
+.session-summary button { padding: 0; border: 0; color: #eef2ff; background: transparent; cursor: pointer; text-decoration: underline; }
+.health-status { display: flex; align-items: center; gap: .45rem; margin-bottom: .75rem; color: #aeb8cf; font-size: .75rem; }
+.health-status span { width: .5rem; height: .5rem; margin: 0; border-radius: 50%; background: #94a3b8; }
+.health-status.available span { background: #4ade80; }
+.health-status.unavailable span { background: #f87171; }
 .main-content { min-width: 0; padding: 3rem; }
 .page { max-width: 64rem; margin: 0 auto; }
 .eyebrow { margin: 0 0 .5rem; color: #4f46e5; font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
@@ -40,6 +47,9 @@ h1 { margin-bottom: .75rem; font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -
 .login-form input:focus { border-color: #4f46e5; outline: 3px solid rgb(79 70 229 / 15%); }
 .login-form .primary-button { margin-top: .5rem; }
 .form-error { margin: .25rem 0 0; color: #b42318; font-size: .9rem; }
+.status-page { display: grid; min-height: 100vh; padding: 1.5rem; place-items: center; }
+.status-card { width: min(100%, 40rem); padding: 2.5rem; border: 1px solid #dce1ea; border-radius: .9rem; background: #fff; }
+.status-card h1 { font-size: 2rem; }
 
 @media (max-width: 760px) {
   .admin-layout { grid-template-columns: 1fr; }

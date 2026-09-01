@@ -9,6 +9,12 @@ export interface LoginCredentials {
   password: string
 }
 
+export interface AuthenticatedUser {
+  userId: string
+  email: string
+  permissionIds: string[]
+}
+
 export interface TokenResponse {
   token: string
   access_token: string
