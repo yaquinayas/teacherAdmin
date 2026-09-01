@@ -9,6 +9,8 @@ sesiones registradas.
 El documento describe exclusivamente capacidades disponibles en el contrato
 HTTP actual. No autoriza endpoints nuevos ni acceso directo a PostgreSQL.
 
+backend activity: localhost:8082
+backend auth: localhost:8080
 
 1. ALCANCE DEL PANEL
 ====================

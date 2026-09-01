@@ -1,0 +1,79 @@
+import { useEffect, useState } from 'react'
+
+import { AdminLayout, type NavigationItem } from '../layout/AdminLayout'
+import { useAuth } from '../auth/useAuth'
+import { LoginPage } from '../pages/LoginPage'
+import { ModulePage } from '../pages/ModulePage'
+import { NotFoundPage } from '../pages/NotFoundPage'
+
+const navigationItems: NavigationItem[] = [
+  {
+    path: '/configuracion-academica',
+    label: 'Configuración académica',
+    description: 'Tipos de periodo, periodos, cursos, grupos y contextos.',
+  },
+  {
+    path: '/catalogo-pedagogico',
+    label: 'Catálogo pedagógico',
+    description: 'Modelos, categorías, actividades, relaciones y disponibilidades.',
+  },
+  {
+    path: '/sugerencias',
+    label: 'Sugerencias',
+    description: 'Revisión de actividades sugeridas por docentes.',
+  },
+  {
+    path: '/sesiones',
+    label: 'Sesiones',
+    description: 'Consulta del historial y detalle de sesiones.',
+  },
+]
+
+function normalizePath(pathname: string) {
+  if (pathname === '/') {
+    return navigationItems[0].path
+  }
+
+  return pathname.replace(/\/$/, '')
+}
+
+export function AppRouter() {
+  const { session } = useAuth()
+  const [currentPath, setCurrentPath] = useState(() => normalizePath(window.location.pathname))
+
+  useEffect(() => {
+    const handlePopState = () => setCurrentPath(normalizePath(window.location.pathname))
+
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
+
+  const navigate = (path: string) => {
+    if (path === currentPath) {
+      return
+    }
+
+    window.history.pushState({}, '', path)
+    setCurrentPath(path)
+  }
+
+  if (!session) {
+    return <LoginPage />
+  }
+
+  const activeItem = navigationItems.find((item) => item.path === currentPath)
+
+  return (
+    <AdminLayout
+      currentPath={currentPath}
+      navigationItems={navigationItems}
+      onNavigate={navigate}
+    >
+      {activeItem ? (
+        <ModulePage title={activeItem.label} description={activeItem.description} />
+      ) : (
+        <NotFoundPage onNavigateHome={() => navigate(navigationItems[0].path)} />
+      )}
+    </AdminLayout>
+  )
+}

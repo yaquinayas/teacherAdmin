@@ -6,7 +6,8 @@ TypeScript y Vite.
 ## Configuración local
 
 1. Copiar `.env.example` como `.env`.
-2. Configurar `VITE_API_BASE_URL` con la URL del backend.
+2. Configurar `VITE_ACTIVITY_API_BASE_URL` y `VITE_AUTH_API_BASE_URL` con las
+   URL de los servicios de actividad e identidad.
 3. Instalar dependencias con `npm install`.
 4. Ejecutar `npm run dev`.
 

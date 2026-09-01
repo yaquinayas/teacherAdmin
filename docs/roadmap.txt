@@ -1,0 +1,302 @@
+ROADMAP POR SPRINTS - PANEL DE ADMINISTRACIÓN
+================================================
+
+Este roadmap está basado exclusivamente en el contrato HTTP actual del backend,
+los límites explícitos del documento de requisitos y la secuencia operativa
+recomendada por el backend. Su objetivo es priorizar entregables alcanzables y
+realistas, sin inventar endpoints ni asumir capacidades no disponibles.
+
+backend activity: localhost:8082
+backend auth: localhost:8080
+Credenciales auth: usuario: yefersonqj@gmail.com pass: password123
+
+PRESUPUESTO GENERAL
+===================
+
+- El panel trabaja solo con el backend de activity service y el servicio de
+  identidad para JWT.
+- El servicio de identidad disponible expone POST /auth/api/login,
+  GET /auth/api/me, POST /auth/api/refresh, POST /auth/api/register,
+  GET /auth/api/.well-known/jwks.json y GET /health/ping.
+- El contrato actual no permite comprobar de forma fiable que un usuario sea
+  administrador: role_id y el claim perms contienen UUID de permisos, pero no
+  sus nombres, y /auth/api/me solo valida autenticación.
+- Como medida temporal, el frontend puede comparar los UUID devueltos por
+  /auth/api/me con una lista configurada de permisos administrativos. Esta
+  comprobación no sustituye la autorización del backend ni habilita por sí sola
+  acciones administrativas reales.
+- No se implementan endpoints nuevos ni acceso directo a PostgreSQL.
+- La prioridad es funcionalidad administrativa segura y consistente, con UX de
+  administración para CRUD, cambio de estado, filtros, validaciones y manejo de
+  errores según HTTP codes del backend.
+- La secuencia operativa recomendada marca la dependencia de datos:
+  1) tipos de periodo, 2) periodos, 3) cursos, 4) grupos, 5) contextos,
+  6) modelos pedagógicos, 7) categorías, 8) definiciones, 9) relaciones,
+  10) disponibilidades.
+
+
+SPRINT 1 - FUNDACIÓN TÉCNICA Y AUTENTICACIÓN
+=============================================
+
+Objetivo:
+- preparar la base de la app y proteger cada vista administrativa con
+  autenticación real usando JWT RS256 emitido por el servicio de identidad,
+  dejando explícita la limitación actual de autorización administrativa.
+
+Alcanzables:
+- [COMPLETADO] estructura de app en React/Vite con routing, layout y navegación
+  principal.
+- [COMPLETADO] shell de administración con módulos: configuración académica, catálogo
+  pedagógico, sugerencias y sesiones.
+- [COMPLETADO] formulario de acceso integrado con POST /auth/api/login y manejo de la
+  respuesta de tokens, expires_in, 401 en texto plano y errores 500 no
+  necesariamente uniformes.
+- [COMPLETADO] almacenamiento de access_token, refresh_token y expires_in para el flujo de
+  sesión local.
+- interceptor HTTP para adjuntar Authorization: Bearer <JWT>.
+- consulta de identidad mediante GET /auth/api/me, tratando user_id y email
+  como identidad autenticada y role_id como lista de UUID de permisos.
+- guard de rutas protegidas con comprobación temporal de UUID administrativos
+  configurados y redirección a acceso denegado.
+- renovación anticipada usando exp/expires_in y POST /auth/api/refresh; después
+  de un único 401, reintentar tras renovar y sustituir ambos tokens.
+- cierre de sesión local cuando refresh responda 401; el backend no dispone de
+  endpoint de logout ni revocación de sesiones.
+- manejo de 403 por permiso insuficiente y ocultado de módulos administrativos,
+  sin considerar este ocultado una medida de autorización.
+- comprobación básica de disponibilidad con GET /health/ping, cuya respuesta
+  200 es "pong" y no garantiza conexión con PostgreSQL.
+- estado de carga, error y fallback mínimo en la pantalla de autenticación.
+
+Entregable principal:
+- sesión autenticada funcional y acceso visual restringido temporalmente por
+  UUID de permisos configurados.
+
+Fuera de alcance en este sprint:
+- gestión de tipos de periodo, periodos y cursos.
+- lógica de catálogos pedagógicos y sugerencias.
+
+Criterio de cierre:
+- un usuario sin un UUID administrativo configurado no llega a los módulos;
+- un usuario reconocido temporalmente puede cargar la base del panel y
+  visualizar el estado de /health/ping;
+- la renovación sustituye access_token y refresh_token, y un refresh inválido
+  elimina la sesión local.
+
+Dependencia para habilitar acciones administrativas reales:
+- definir un permiso administrativo verificable y exigirlo en los endpoints
+  del backend. Hasta entonces, la restricción del frontend es solo una medida
+  temporal de navegación y no una garantía de seguridad.
+
+
+SPRINT 2 - CONFIGURACIÓN ACADÉMICA BASE
+========================================
+
+Objetivo:
+- habilitar la infraestructura administrativa esencial para datos académicos.
+
+Alcanzables:
+- listados con search, active, limit y offset para tipos de periodo académico.
+- CRUD completo para tipos de periodo académico.
+- activación/inactivación mediante PATCH /status.
+- eliminación física con confirmación y manejo de 409 si hay periodos
+  asociados.
+- listado de periodos académicos con validaciones de fechas.
+- CRUD de periodos académicos incorporando validación de:
+  - start_date <= end_date
+  - academic_period_type_id activo y existente
+- selector de tipos activos para creación y reactivación.
+- manejo de inactivación como estrategia principal para conservar historial.
+
+Entregable principal:
+- administración funcional de tipos y periodos académicos.
+
+Fuera de alcance en este sprint:
+- cursos y grupos.
+- disponibilidad de actividades y sugerencias.
+
+Criterio de cierre:
+- el administrador puede crear, listar, editar, inactivar y eliminar tipos y
+  periodos sin romper las reglas del backend.
+
+
+SPRINT 3 - CURSOS, GRUPOS Y CONTEXTOS DE ENSEÑANZA
+==================================================
+
+Objetivo:
+- completar la estructura de asignación operativa para cursos, grupos y
+  contextos docentes.
+
+Alcanzables:
+- CRUD de cursos con filtros de estado, búsqueda y paginación.
+- CRUD de grupos asociados a curso, con requisito de curso padre activo.
+- flujo de selección de curso -> grupos.
+- listado de contextos de enseñanza con filtros por docente, periodo, curso,
+  grupo y estado.
+- creación de contextos con validación de periodos activos y grupos activos.
+- no edición de IDs de asignación; la corrección se hace con inactivación o
+  nueva creación.
+- manejo de estados activos/inactivos y eliminación con restricciones.
+- advertencias de que un contexto inactivo deja de estar disponible para la
+  app docente.
+
+Entregable principal:
+- estructura base de asignación académica docente-periodo-grupo.
+
+Fuera de alcance en este sprint:
+- modelos pedagógicos, categorías y relaciones.
+- visualización avanzada de sesiones.
+
+Criterio de cierre:
+- un administrador puede preparar un curso, sus grupos y un contexto de
+  enseñanza con las referencias válidas y activas requeridas por el backend.
+
+
+SPRINT 4 - CATÁLOGO PEDAGÓGICO Y DEFINICIONES
+=============================================
+
+Objetivo:
+- abrir la capa administrativa que permitirá definir el catálogo de actividades
+  que luego se relacionará con modelos y categorías.
+
+Alcanzables:
+- CRUD de modelos pedagógicos.
+- selección de modelo para listar o crear categorías.
+- CRUD de categorías de actividad con sort_order y validación de modelo activo.
+- listado administrativo general de definiciones de actividad.
+- CRUD de definiciones con description opcional y category_id obligatorio al
+  crear.
+- validación de unicidad de code y requisitos de name/code/label.
+- manejo de inactivación como mecanismo principal para ocultar actividades a
+  docentes sin borrar historial institucional.
+- confirmación antes de DELETE y manejo de 409 cuando hay segmentos asociados.
+
+Entregable principal:
+- catálogo administrativo de actividades consistente con el modelo pedagógico.
+
+Fuera de alcance en este sprint:
+- relaciones del catálogo y disponibilidades.
+- sugerencias y auditoría de sesiones.
+
+Criterio de cierre:
+- el catálogo administrativo puede quedar completo para usuarios docentes sin
+  romper integridad por referencias inactivas o inexistentes.
+
+
+SPRINT 5 - RELACIONES DEL CATÁLOGO Y DISPONIBILIDADES
+=====================================================
+
+Objetivo:
+- cerrar la capa de configuración curricular en el contexto del backend actual.
+
+Alcanzables:
+- listado y creación de relaciones del catálogo entre actividad, modelo y
+  categoría.
+- validación de actividad/modelo/categoría activas y de compatibilidad entre
+  modelo y categoría.
+- visualización jerárquica modelo -> categoría -> actividad.
+- listado y creación de disponibilidades de actividad por periodo y grupo.
+- prevención de duplicados visuales y manejo de 409 si el backend detecta
+  relación ya existente.
+- inactivación de disponibilidades sin borrar historial de sincronización tardía.
+- filtros por activity_id, model_id, category_id, academic_period_id, course_id,
+  group_id y estado.
+
+Entregable principal:
+- capacidad operativa para habilitar actividades para un periodo y grupo.
+
+Fuera de alcance en este sprint:
+- revisión administrativa de sugerencias.
+- detalle completo de sesiones y eventos.
+
+Criterio de cierre:
+- un administrador puede preparar el catálogo y la disponibilidad con todas las
+  referencias activas y correctas según el contrato.
+
+
+SPRINT 6 - SUGERENCIAS DE ACTIVIDADES Y SESIONES
+================================================
+
+Objetivo:
+- cubrir la parte de revisión y consulta no administrativa que exige el panel.
+
+Alcanzables:
+- bandeja de sugerencias con filtros por status, teacher_id, fechas y paginación.
+- vista detallada de sugerencia con información mínima requerida.
+- flujo de revisión con estados Pending, Approved y Rejected.
+- aprobación transaccional con creación de activity_definition y retorno de
+  created_activity_definition_id.
+- rechazo con review_comment obligatorio.
+- bloqueo de campos no permitidos cuando status es Rejected.
+- listado administrativo de sesiones con filtros por estado, periodo, curso,
+  grupo, teaching_context_id y rango de fechas.
+- vista de detalle solo lectura con segmentos y historial de eventos.
+- orden cronológico visual y diferenciación de sesiones LIVE y RETROSPECTIVE.
+- tratamiento correcto de valores nulos para duraciones y sesiones abiertas.
+
+Entregable principal:
+- revisión administrativa de sugerencias y consulta de historial de sesiones.
+
+Fuera de alcance en este sprint:
+- indicadores agregados, reportes, exportaciones o dashboards no soportados por
+  el backend.
+- edición de sesiones, segmentos o eventos.
+
+Criterio de cierre:
+- el administrador puede revisar sugerencias y consultar historial de
+  actividades sin permitir modificaciones no autorizadas.
+
+
+SPRINT 7 - PULIDO, ROBUSTEZ Y PREPARACIÓN DE PRODUCCIÓN
+========================================================
+
+Objetivo:
+- consolidar experiencia de usuario y garantías operativas antes del despliegue.
+
+Alcanzables:
+- confirmación antes de DELETE.
+- estados visuales para activos/inactivos, carga, error y vacío.
+- debounce en búsqueda y manejo consistente de filtros y offset.
+- bloqueo de envíos dobles mientras una mutación está en curso.
+- UX de formularios con validaciones de negocio y mensajes de conflicto.
+- manejo consistente de 400, 401, 403, 404, 409, 415, 422 y 5xx.
+- copiado de UUID para soporte.
+- zonificación horaria y presentación consistente de fechas.
+- documentación interna de dependencias, flujos clave y patrones de uso.
+
+Entregable principal:
+- panel estable y usable en producción con un comportamiento consistente con el
+  contrato del backend.
+
+Criterio de cierre:
+- la app puede operar como panel administrativo funcional sin suposiciones de
+  backend no documentado.
+
+
+NO INCLUIDO EN EL ROADMAP ACTUAL
+===============================
+
+Los siguientes elementos no forman parte del alcance alcanzable con el backend
+actual y no deben incorporarse como entregables de este roadmap:
+
+- registro público de usuarios desde el panel y creación directa de
+  administradores.
+- logout con invalidación en servidor o revocación/listado de sesiones.
+- creación, edición o eliminación de usuarios y docentes.
+- asignación o gestión de roles/permissions desde el panel.
+- edición o borrado administrativo de sesiones, segmentos o eventos.
+- reportes agregados, indicadores, exportaciones ni dashboards de esfuerzo.
+- consultas con total, next_page ni paginación basada en metadatos no presentes.
+- reportes de auditoría administrativa fuera del historial de una sesión.
+- recuperación o restablecimiento de contraseña.
+- acceso directo a PostgreSQL o endpoints no documentados.
+
+
+RESUMEN EJECUTIVO
+=================
+
+La ruta más segura para entregar el panel administrativa es en 6-7 sprints,
+priorizando primero la base técnica, luego la configuración académica, después
+los catálogos y relaciones, y finalmente la revisión de sugerencias y la
+consulta de sesiones. Este enfoque respeta la secuencia recomendada por el
+backend y evita crear capacidades que la API actual no soporta ni garantiza.

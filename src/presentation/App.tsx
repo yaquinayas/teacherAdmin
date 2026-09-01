@@ -1,8 +1,10 @@
+import { AppRouter } from './routing/AppRouter'
+import { AuthProvider } from './auth/AuthContext'
+
 export function App() {
   return (
-    <main className="app-shell">
-      <h1>Panel de administración</h1>
-      <p>Activity Tracking Service</p>
-    </main>
+    <AuthProvider>
+      <AppRouter />
+    </AuthProvider>
   )
 }
