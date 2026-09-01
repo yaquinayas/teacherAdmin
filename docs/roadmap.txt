@@ -221,18 +221,18 @@ Objetivo:
 - cubrir la parte de revisión y consulta no administrativa que exige el panel.
 
 Alcanzables:
-- bandeja de sugerencias con filtros por status, teacher_id, fechas y paginación.
-- vista detallada de sugerencia con información mínima requerida.
-- flujo de revisión con estados Pending, Approved y Rejected.
-- aprobación transaccional con creación de activity_definition y retorno de
+- [COMPLETADO] bandeja de sugerencias con filtros por status, teacher_id, fechas y paginación.
+- [COMPLETADO] vista detallada de sugerencia con información mínima requerida.
+- [COMPLETADO] flujo de revisión con estados Pending, Approved y Rejected.
+- [COMPLETADO] aprobación transaccional con creación de activity_definition y retorno de
   created_activity_definition_id.
-- rechazo con review_comment obligatorio.
-- bloqueo de campos no permitidos cuando status es Rejected.
-- listado administrativo de sesiones con filtros por estado, periodo, curso,
+- [COMPLETADO] rechazo con review_comment obligatorio.
+- [COMPLETADO] bloqueo de campos no permitidos cuando status es Rejected.
+- [COMPLETADO] listado administrativo de sesiones con filtros por estado, periodo, curso,
   grupo, teaching_context_id y rango de fechas.
-- vista de detalle solo lectura con segmentos y historial de eventos.
-- orden cronológico visual y diferenciación de sesiones LIVE y RETROSPECTIVE.
-- tratamiento correcto de valores nulos para duraciones y sesiones abiertas.
+- [COMPLETADO] vista de detalle solo lectura con segmentos y historial de eventos.
+- [COMPLETADO] orden cronológico visual y diferenciación de sesiones LIVE y RETROSPECTIVE.
+- [COMPLETADO] tratamiento correcto de valores nulos para duraciones y sesiones abiertas.
 
 Entregable principal:
 - revisión administrativa de sugerencias y consulta de historial de sesiones.

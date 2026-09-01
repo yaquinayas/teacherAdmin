@@ -102,6 +102,26 @@ tbody tr:last-child td { border-bottom: 0; }
 .hierarchy-item small, .hierarchy-item strong { display: block; }
 .hierarchy-item small { margin-bottom: .25rem; color: #667085; }
 .hierarchy-item strong { overflow-wrap: anywhere; font-size: .9rem; }
+.suggestion-filters { display: grid; grid-template-columns: repeat(4,minmax(10rem,1fr)) auto; }
+.session-filters { display: grid; grid-template-columns: repeat(4,minmax(9rem,1fr)); }
+.suggestion-filters label:first-child, .session-filters label:first-child { flex: initial; }
+.filters > .primary-button { align-self: end; min-height: 2.6rem; }
+.status-pending, .status-started, .status-paused { color: #854a0e; background: #fef0c7; }
+.status-approved, .status-completed { color: #067647; background: #dcfae6; }
+.status-rejected, .status-cancelled { color: #b42318; background: #fee4e2; }
+.capture-badge { display: inline-block; padding: .2rem .45rem; border-radius: .35rem; font-size: .75rem; font-weight: 800; }
+.capture-badge.live { color: #175cd3; background: #d1e9ff; }
+.capture-badge.retrospective { color: #6938ef; background: #ebe9fe; }
+.readonly-note { padding: .75rem 1rem; border-left: 3px solid #667085; color: #475467; background: #f2f4f7; }
+.wide-modal { width: min(100%, 50rem); }
+.detail-backdrop { place-items: start center; }
+.session-detail { width: min(100%, 70rem); }
+.session-detail h3 { margin-top: 2rem; }
+.timeline { display: grid; gap: .75rem; }
+.timeline article { display: grid; grid-template-columns: 2rem 1fr; gap: .75rem; padding: .85rem; border: 1px solid #e4e7ec; border-radius: .5rem; }
+.timeline article p { margin: .35rem 0 0; color: #667085; }
+.timeline-index { display: grid; width: 1.75rem; height: 1.75rem; place-items: center; border-radius: 50%; color: #3730a3; background: #eef2ff; font-size: .75rem; font-weight: 800; }
+.timeline pre { overflow-x: auto; margin-bottom: 0; padding: .75rem; border-radius: .4rem; background: #f8fafc; font-size: .75rem; }
 
 @media (max-width: 760px) {
   .admin-layout { grid-template-columns: 1fr; }
@@ -112,6 +132,7 @@ tbody tr:last-child td { border-bottom: 0; }
   .form-grid { grid-template-columns: 1fr; }
   .context-filters { grid-template-columns: 1fr; }
   .catalog-filters, .availability-filters { grid-template-columns: 1fr; }
+  .suggestion-filters, .session-filters { grid-template-columns: 1fr; }
   .hierarchy-item { grid-template-columns: 1fr; }
   .hierarchy-item > span:not(.status-badge) { display: none; }
 }

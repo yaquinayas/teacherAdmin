@@ -9,6 +9,8 @@ import { ModulePage } from '../pages/ModulePage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { AcademicConfigurationPage } from '../pages/academic/AcademicConfigurationPage'
 import { CatalogConfigurationPage } from '../pages/catalog/CatalogConfigurationPage'
+import { ActivitySuggestionsPage } from '../pages/review/ActivitySuggestionsPage'
+import { ActivitySessionsPage } from '../pages/session/ActivitySessionsPage'
 
 const navigationItems: NavigationItem[] = [
   {
@@ -91,6 +93,10 @@ export function AppRouter() {
         <AcademicConfigurationPage currentPath={currentPath} onNavigate={navigate} />
       ) : currentPath.startsWith('/catalogo-pedagogico/') ? (
         <CatalogConfigurationPage currentPath={currentPath} onNavigate={navigate} />
+      ) : currentPath === '/sugerencias' ? (
+        <ActivitySuggestionsPage />
+      ) : currentPath === '/sesiones' ? (
+        <ActivitySessionsPage />
       ) : activeItem ? (
         <ModulePage title={activeItem.label} description={activeItem.description} />
       ) : (
