@@ -6,6 +6,7 @@ export interface NavigationItem {
   path: string
   label: string
   description: string
+  matchPrefix?: string
 }
 
 interface AdminLayoutProps {
@@ -47,7 +48,7 @@ export function AdminLayout({
               <li key={item.path}>
                 <a
                   href={item.path}
-                  className={currentPath === item.path ? 'navigation-link active' : 'navigation-link'}
+                  className={currentPath === item.path || (item.matchPrefix && currentPath.startsWith(item.matchPrefix)) ? 'navigation-link active' : 'navigation-link'}
                   aria-current={currentPath === item.path ? 'page' : undefined}
                   onClick={(event) => handleNavigation(event, item.path)}
                 >

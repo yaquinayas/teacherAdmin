@@ -96,17 +96,17 @@ Objetivo:
 - habilitar la infraestructura administrativa esencial para datos académicos.
 
 Alcanzables:
-- listados con search, active, limit y offset para tipos de periodo académico.
-- CRUD completo para tipos de periodo académico.
-- activación/inactivación mediante PATCH /status.
-- eliminación física con confirmación y manejo de 409 si hay periodos
+- [COMPLETADO] listados con search, active, limit y offset para tipos de periodo académico.
+- [COMPLETADO] CRUD completo para tipos de periodo académico.
+- [COMPLETADO] activación/inactivación mediante PATCH /status.
+- [COMPLETADO] eliminación física con confirmación y manejo de 409 si hay periodos
   asociados.
-- listado de periodos académicos con validaciones de fechas.
-- CRUD de periodos académicos incorporando validación de:
-  - start_date <= end_date
-  - academic_period_type_id activo y existente
-- selector de tipos activos para creación y reactivación.
-- manejo de inactivación como estrategia principal para conservar historial.
+- [COMPLETADO] listado de periodos académicos con validaciones de fechas.
+- [COMPLETADO] CRUD de periodos académicos incorporando validación de:
+  - [COMPLETADO] start_date <= end_date
+  - [COMPLETADO] academic_period_type_id activo y existente
+- [COMPLETADO] selector de tipos activos para creación y reactivación.
+- [COMPLETADO] manejo de inactivación como estrategia principal para conservar historial.
 
 Entregable principal:
 - administración funcional de tipos y periodos académicos.

@@ -50,12 +50,52 @@ h1 { margin-bottom: .75rem; font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -
 .status-page { display: grid; min-height: 100vh; padding: 1.5rem; place-items: center; }
 .status-card { width: min(100%, 40rem); padding: 2.5rem; border: 1px solid #dce1ea; border-radius: .9rem; background: #fff; }
 .status-card h1 { font-size: 2rem; }
+.section-navigation { display: flex; gap: .5rem; max-width: 72rem; margin: 0 auto 2rem; border-bottom: 1px solid #d5dbe6; }
+.section-navigation a { padding: .75rem 1rem; color: #59667d; text-decoration: none; }
+.section-navigation a.active { margin-bottom: -1px; border-bottom: 2px solid #4338ca; color: #312e81; font-weight: 700; }
+.resource-page { max-width: 72rem; margin: 0 auto; }
+.resource-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.resource-heading h1 { margin-bottom: 0; }
+.filters { display: flex; gap: 1rem; align-items: end; margin-bottom: 1.25rem; padding: 1rem; border: 1px solid #dce1ea; border-radius: .65rem; background: #fff; }
+.filters label, .resource-form label { display: grid; gap: .4rem; color: #344054; font-size: .85rem; font-weight: 700; }
+.filters label:first-child { flex: 1; }
+.filters input, .filters select, .resource-form input, .resource-form select { min-height: 2.6rem; padding: .6rem .7rem; border: 1px solid #bdc6d6; border-radius: .45rem; color: #172033; background: #fff; }
+.alert { margin: 0 0 1rem; padding: .8rem 1rem; border-radius: .5rem; }
+.alert.error { border: 1px solid #fecdca; color: #912018; background: #fef3f2; }
+.alert.success { border: 1px solid #abefc6; color: #067647; background: #ecfdf3; }
+.table-container { position: relative; overflow-x: auto; min-height: 8rem; border: 1px solid #dce1ea; border-radius: .65rem; background: #fff; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: .8rem .9rem; border-bottom: 1px solid #e5e9f0; text-align: left; vertical-align: middle; }
+th { color: #475467; background: #f8fafc; font-size: .75rem; letter-spacing: .03em; text-transform: uppercase; }
+td { font-size: .88rem; }
+tbody tr:last-child td { border-bottom: 0; }
+.table-empty, .table-loading { padding: 2rem; color: #69758b; text-align: center; }
+.table-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
+.table-actions button, .pagination button, .form-actions > button:not(.primary-button) { padding: .35rem .55rem; border: 1px solid #cbd3df; border-radius: .35rem; color: #344054; background: #fff; cursor: pointer; }
+.table-actions .danger-action { color: #b42318; }
+.status-badge { display: inline-block; padding: .2rem .45rem; border-radius: 999px; font-size: .75rem; font-weight: 700; }
+.status-badge.active { color: #067647; background: #dcfae6; }
+.status-badge.inactive { color: #475467; background: #eaecf0; }
+.pagination { display: flex; align-items: center; justify-content: space-between; margin-top: 1rem; color: #667085; font-size: .85rem; }
+.pagination div { display: flex; gap: .5rem; }
+.pagination button:disabled { cursor: not-allowed; opacity: .5; }
+.modal-backdrop { position: fixed; z-index: 20; inset: 0; display: grid; overflow-y: auto; padding: 1.5rem; place-items: center; background: rgb(15 23 42 / 55%); }
+.modal { width: min(100%, 36rem); padding: 1.5rem; border-radius: .75rem; background: #fff; box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 20%); }
+.modal h2 { margin-bottom: 1.25rem; }
+.resource-form { display: grid; gap: 1rem; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.form-actions { display: flex; justify-content: flex-end; gap: .75rem; margin-top: .5rem; }
+.detail-list { display: grid; grid-template-columns: 8rem 1fr; gap: .65rem 1rem; }
+.detail-list dt { color: #667085; font-weight: 700; }
+.detail-list dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }
 
 @media (max-width: 760px) {
   .admin-layout { grid-template-columns: 1fr; }
   .sidebar { padding-bottom: 1rem; }
   .navigation-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .main-content { padding: 2rem 1.25rem; }
+  .resource-heading, .filters { align-items: stretch; flex-direction: column; }
+  .form-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 480px) {

@@ -7,10 +7,12 @@ import { AccessDeniedPage } from '../pages/AccessDeniedPage'
 import { SessionLoadingPage } from '../pages/SessionLoadingPage'
 import { ModulePage } from '../pages/ModulePage'
 import { NotFoundPage } from '../pages/NotFoundPage'
+import { AcademicConfigurationPage } from '../pages/academic/AcademicConfigurationPage'
 
 const navigationItems: NavigationItem[] = [
   {
-    path: '/configuracion-academica',
+    path: '/configuracion-academica/tipos-periodo',
+    matchPrefix: '/configuracion-academica/',
     label: 'Configuración académica',
     description: 'Tipos de periodo, periodos, cursos, grupos y contextos.',
   },
@@ -71,7 +73,9 @@ export function AppRouter() {
     return <AccessDeniedPage email={user?.email} onLogout={logout} />
   }
 
-  const activeItem = navigationItems.find((item) => item.path === currentPath)
+  const activeItem = navigationItems.find((item) => (
+    item.path === currentPath || (item.matchPrefix && currentPath.startsWith(item.matchPrefix))
+  ))
 
   return (
     <AdminLayout
@@ -81,7 +85,9 @@ export function AppRouter() {
       userEmail={user?.email}
       onLogout={logout}
     >
-      {activeItem ? (
+      {currentPath.startsWith('/configuracion-academica/') ? (
+        <AcademicConfigurationPage currentPath={currentPath} onNavigate={navigate} />
+      ) : activeItem ? (
         <ModulePage title={activeItem.label} description={activeItem.description} />
       ) : (
         <NotFoundPage onNavigateHome={() => navigate(navigationItems[0].path)} />
