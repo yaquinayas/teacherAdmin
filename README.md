@@ -1,0 +1,24 @@
+# Activity Tracking Admin
+
+Frontend administrativo del Activity Tracking Service, construido con React,
+TypeScript y Vite.
+
+## Configuración local
+
+1. Copiar `.env.example` como `.env`.
+2. Configurar `VITE_API_BASE_URL` con la URL del backend.
+3. Instalar dependencias con `npm install`.
+4. Ejecutar `npm run dev`.
+
+El frontend no almacena claves JWT. Recibe el token emitido por el servicio de
+identidad y lo envía al backend mediante `Authorization: Bearer <JWT>`.
+
+## Capas
+
+- `domain`: entidades, objetos de valor y contratos de repositorio.
+- `application`: casos de uso, puertos y DTO internos.
+- `infrastructure`: clientes HTTP, autenticación e implementaciones concretas.
+- `presentation`: páginas, rutas, estado y componentes React.
+- `shared`: utilidades y tipos transversales sin reglas de negocio.
+
+El contrato funcional está en `docs/requireAdmin.txt`.
