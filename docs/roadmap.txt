@@ -128,16 +128,16 @@ Objetivo:
   contextos docentes.
 
 Alcanzables:
-- CRUD de cursos con filtros de estado, búsqueda y paginación.
-- CRUD de grupos asociados a curso, con requisito de curso padre activo.
-- flujo de selección de curso -> grupos.
-- listado de contextos de enseñanza con filtros por docente, periodo, curso,
+- [COMPLETADO] CRUD de cursos con filtros de estado, búsqueda y paginación.
+- [COMPLETADO] CRUD de grupos asociados a curso, con requisito de curso padre activo.
+- [COMPLETADO] flujo de selección de curso -> grupos.
+- [COMPLETADO] listado de contextos de enseñanza con filtros por docente, periodo, curso,
   grupo y estado.
-- creación de contextos con validación de periodos activos y grupos activos.
-- no edición de IDs de asignación; la corrección se hace con inactivación o
+- [COMPLETADO] creación de contextos con validación de periodos activos y grupos activos.
+- [COMPLETADO] no edición de IDs de asignación; la corrección se hace con inactivación o
   nueva creación.
-- manejo de estados activos/inactivos y eliminación con restricciones.
-- advertencias de que un contexto inactivo deja de estar disponible para la
+- [COMPLETADO] manejo de estados activos/inactivos y eliminación con restricciones.
+- [COMPLETADO] advertencias de que un contexto inactivo deja de estar disponible para la
   app docente.
 
 Entregable principal:

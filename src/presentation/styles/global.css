@@ -50,7 +50,7 @@ h1 { margin-bottom: .75rem; font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -
 .status-page { display: grid; min-height: 100vh; padding: 1.5rem; place-items: center; }
 .status-card { width: min(100%, 40rem); padding: 2.5rem; border: 1px solid #dce1ea; border-radius: .9rem; background: #fff; }
 .status-card h1 { font-size: 2rem; }
-.section-navigation { display: flex; gap: .5rem; max-width: 72rem; margin: 0 auto 2rem; border-bottom: 1px solid #d5dbe6; }
+.section-navigation { display: flex; overflow-x: auto; gap: .5rem; max-width: 72rem; margin: 0 auto 2rem; border-bottom: 1px solid #d5dbe6; }
 .section-navigation a { padding: .75rem 1rem; color: #59667d; text-decoration: none; }
 .section-navigation a.active { margin-bottom: -1px; border-bottom: 2px solid #4338ca; color: #312e81; font-weight: 700; }
 .resource-page { max-width: 72rem; margin: 0 auto; }
@@ -88,6 +88,13 @@ tbody tr:last-child td { border-bottom: 0; }
 .detail-list { display: grid; grid-template-columns: 8rem 1fr; gap: .65rem 1rem; }
 .detail-list dt { color: #667085; font-weight: 700; }
 .detail-list dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.parent-selector { margin-bottom: 1rem; padding: 1rem; border: 1px solid #c7d7fe; border-radius: .65rem; background: #eef4ff; }
+.parent-selector label { display: grid; gap: .4rem; max-width: 34rem; color: #344054; font-size: .85rem; font-weight: 700; }
+.parent-selector select { min-height: 2.6rem; padding: .6rem .7rem; border: 1px solid #9db5e5; border-radius: .45rem; background: #fff; }
+.parent-selector p, .form-note { margin: .75rem 0 0; color: #667085; font-size: .85rem; line-height: 1.5; }
+.context-warning { padding: .8rem 1rem; border-left: 3px solid #f79009; color: #7a2e0e; background: #fffaeb; line-height: 1.5; }
+.context-filters { display: grid; grid-template-columns: minmax(14rem, 1.5fr) repeat(4, minmax(9rem, 1fr)); align-items: end; }
+.context-filters label:first-child { flex: initial; }
 
 @media (max-width: 760px) {
   .admin-layout { grid-template-columns: 1fr; }
@@ -96,6 +103,7 @@ tbody tr:last-child td { border-bottom: 0; }
   .main-content { padding: 2rem 1.25rem; }
   .resource-heading, .filters { align-items: stretch; flex-direction: column; }
   .form-grid { grid-template-columns: 1fr; }
+  .context-filters { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 480px) {

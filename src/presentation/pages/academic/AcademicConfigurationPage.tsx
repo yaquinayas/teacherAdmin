@@ -2,6 +2,9 @@ import type { MouseEvent } from 'react'
 
 import { AcademicPeriodsPage } from './AcademicPeriodsPage'
 import { AcademicPeriodTypesPage } from './AcademicPeriodTypesPage'
+import { CoursesPage } from './CoursesPage'
+import { GroupsPage } from './GroupsPage'
+import { TeachingContextsPage } from './TeachingContextsPage'
 
 interface AcademicConfigurationPageProps {
   currentPath: string
@@ -11,6 +14,9 @@ interface AcademicConfigurationPageProps {
 const sections = [
   { path: '/configuracion-academica/tipos-periodo', label: 'Tipos de periodo' },
   { path: '/configuracion-academica/periodos', label: 'Periodos académicos' },
+  { path: '/configuracion-academica/cursos', label: 'Cursos' },
+  { path: '/configuracion-academica/grupos', label: 'Grupos' },
+  { path: '/configuracion-academica/contextos', label: 'Contextos' },
 ]
 
 export function AcademicConfigurationPage({ currentPath, onNavigate }: AcademicConfigurationPageProps) {
@@ -34,7 +40,11 @@ export function AcademicConfigurationPage({ currentPath, onNavigate }: AcademicC
           </a>
         ))}
       </nav>
-      {currentPath === sections[1].path ? <AcademicPeriodsPage /> : <AcademicPeriodTypesPage />}
+      {currentPath === sections[0].path && <AcademicPeriodTypesPage />}
+      {currentPath === sections[1].path && <AcademicPeriodsPage />}
+      {currentPath === sections[2].path && <CoursesPage />}
+      {currentPath === sections[3].path && <GroupsPage />}
+      {currentPath === sections[4].path && <TeachingContextsPage />}
     </div>
   )
 }
