@@ -8,6 +8,7 @@ import { SessionLoadingPage } from '../pages/SessionLoadingPage'
 import { ModulePage } from '../pages/ModulePage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { AcademicConfigurationPage } from '../pages/academic/AcademicConfigurationPage'
+import { CatalogConfigurationPage } from '../pages/catalog/CatalogConfigurationPage'
 
 const navigationItems: NavigationItem[] = [
   {
@@ -17,7 +18,8 @@ const navigationItems: NavigationItem[] = [
     description: 'Tipos de periodo, periodos, cursos, grupos y contextos.',
   },
   {
-    path: '/catalogo-pedagogico',
+    path: '/catalogo-pedagogico/modelos',
+    matchPrefix: '/catalogo-pedagogico/',
     label: 'Catálogo pedagógico',
     description: 'Modelos, categorías, actividades, relaciones y disponibilidades.',
   },
@@ -87,6 +89,8 @@ export function AppRouter() {
     >
       {currentPath.startsWith('/configuracion-academica/') ? (
         <AcademicConfigurationPage currentPath={currentPath} onNavigate={navigate} />
+      ) : currentPath.startsWith('/catalogo-pedagogico/') ? (
+        <CatalogConfigurationPage currentPath={currentPath} onNavigate={navigate} />
       ) : activeItem ? (
         <ModulePage title={activeItem.label} description={activeItem.description} />
       ) : (

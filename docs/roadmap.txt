@@ -160,16 +160,16 @@ Objetivo:
   que luego se relacionará con modelos y categorías.
 
 Alcanzables:
-- CRUD de modelos pedagógicos.
-- selección de modelo para listar o crear categorías.
-- CRUD de categorías de actividad con sort_order y validación de modelo activo.
-- listado administrativo general de definiciones de actividad.
-- CRUD de definiciones con description opcional y category_id obligatorio al
+- [COMPLETADO] CRUD de modelos pedagógicos.
+- [COMPLETADO] selección de modelo para listar o crear categorías.
+- [COMPLETADO] CRUD de categorías de actividad con sort_order y validación de modelo activo.
+- [COMPLETADO] listado administrativo general de definiciones de actividad.
+- [COMPLETADO] CRUD de definiciones con description opcional y category_id obligatorio al
   crear.
-- validación de unicidad de code y requisitos de name/code/label.
-- manejo de inactivación como mecanismo principal para ocultar actividades a
+- [COMPLETADO] validación de unicidad de code y requisitos de name/code/label.
+- [COMPLETADO] manejo de inactivación como mecanismo principal para ocultar actividades a
   docentes sin borrar historial institucional.
-- confirmación antes de DELETE y manejo de 409 cuando hay segmentos asociados.
+- [COMPLETADO] confirmación antes de DELETE y manejo de 409 cuando hay segmentos asociados.
 
 Entregable principal:
 - catálogo administrativo de actividades consistente con el modelo pedagógico.
@@ -190,16 +190,16 @@ Objetivo:
 - cerrar la capa de configuración curricular en el contexto del backend actual.
 
 Alcanzables:
-- listado y creación de relaciones del catálogo entre actividad, modelo y
+- [COMPLETADO] listado y creación de relaciones del catálogo entre actividad, modelo y
   categoría.
-- validación de actividad/modelo/categoría activas y de compatibilidad entre
+- [COMPLETADO] validación de actividad/modelo/categoría activas y de compatibilidad entre
   modelo y categoría.
-- visualización jerárquica modelo -> categoría -> actividad.
-- listado y creación de disponibilidades de actividad por periodo y grupo.
-- prevención de duplicados visuales y manejo de 409 si el backend detecta
+- [COMPLETADO] visualización jerárquica modelo -> categoría -> actividad.
+- [COMPLETADO] listado y creación de disponibilidades de actividad por periodo y grupo.
+- [COMPLETADO] prevención de duplicados visuales y manejo de 409 si el backend detecta
   relación ya existente.
-- inactivación de disponibilidades sin borrar historial de sincronización tardía.
-- filtros por activity_id, model_id, category_id, academic_period_id, course_id,
+- [COMPLETADO] inactivación de disponibilidades sin borrar historial de sincronización tardía.
+- [COMPLETADO] filtros por activity_id, model_id, category_id, academic_period_id, course_id,
   group_id y estado.
 
 Entregable principal:
