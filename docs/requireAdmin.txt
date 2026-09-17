@@ -29,12 +29,13 @@ El panel debe permitir a un administrador:
 - revisar y resolver sugerencias de actividades enviadas por docentes;
 - consultar el historial y detalle de las sesiones de todos los docentes;
 - comprobar la disponibilidad básica del servicio.
+- administrar usuarios, roles y permisos según los permisos efectivos del
+  servicio de identidad.
 
 El panel no debe implementar con este backend:
 
-- login, recuperación de contraseña o emisión de tokens;
-- creación, edición o eliminación de usuarios y docentes;
-- asignación de permisos o roles;
+- registro público, recuperación de contraseña o emisión manual de tokens;
+- actualización, bloqueo o activación de usuarios;
 - modificación administrativa de sesiones, segmentos o eventos;
 - creación de sesiones en nombre de un docente;
 - reportes de esfuerzo, indicadores agregados o exportaciones;
@@ -50,15 +51,15 @@ Todas las rutas excepto GET /health requieren:
     Authorization: Bearer <JWT>
 
 El JWT usa RS256. El backend valida firma, expiración, issuer y audience. El
-claim sub contiene el UUID del usuario autenticado y perms debe contener el
-identificador configurado en ADMIN_PERMISSION_ID.
+claim sub contiene el UUID del usuario autenticado y perms contiene nombres de
+permisos efectivos, por ejemplo users.read o roles.permissions.manage.
 
 El panel debe:
 
 - obtener el JWT desde el servicio de identidad, no desde este backend;
 - adjuntar el token a cada petición protegida;
 - cerrar la sesión local o solicitar renovación ante HTTP 401;
-- ocultar las funciones administrativas cuando el usuario no tenga permiso;
+- ocultar cada módulo y acción cuando el usuario no tenga el permiso requerido;
 - mostrar acceso denegado ante HTTP 403;
 - no enviar administrator_id, reviewed_by ni otros campos de identidad que el
   backend obtiene del claim sub.
@@ -108,6 +109,11 @@ La navegación debe contener como mínimo estos módulos:
 3. Sugerencias de actividades.
 
 4. Sesiones de actividad.
+
+5. Seguridad.
+   - Usuarios.
+   - Roles.
+   - Permisos.
 
 No se exige un dashboard de indicadores porque el backend todavía no ofrece
 agregaciones ni reportes.
@@ -775,7 +781,8 @@ campos anulables donde corresponda.
 ===================================
 
 - No hay versionado de la API en la ruta.
-- No hay endpoint administrativo para listar docentes o usuarios.
+- El servicio de identidad permite listar usuarios, pero no ofrece un filtro
+  específico para docentes.
 - No hay filtro teacher_id en GET /activity-sessions.
 - No hay conteo total en los listados.
 - No hay operaciones masivas de creación, activación o eliminación para los

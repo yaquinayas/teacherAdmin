@@ -75,6 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const isAdmin = user?.permissionIds.some((permissionId) => (
     apiConfig.adminPermissionIds.includes(permissionId)
+    || ['users.', 'roles.', 'permissions.'].some((prefix) => permissionId.startsWith(prefix))
   )) ?? false
 
   const value = useMemo<AuthContextValue>(() => ({
@@ -83,6 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isLoadingSession,
     isAdmin,
     accessDenied,
+    hasPermission: (permission) => user?.permissionIds.includes(permission) ?? false,
     login: async (credentials) => {
       const nextSession = await requestLogin(credentials)
       saveSession(nextSession)

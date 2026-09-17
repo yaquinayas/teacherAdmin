@@ -62,7 +62,8 @@ export async function login(credentials: LoginCredentials): Promise<AuthSession>
 interface MeResponse {
   user_id: string
   email: string
-  role_id: string[]
+  perms?: string[]
+  role_id?: string[]
 }
 
 function isMeResponse(value: unknown): value is MeResponse {
@@ -71,10 +72,14 @@ function isMeResponse(value: unknown): value is MeResponse {
   }
 
   const response = value as Record<string, unknown>
+  const perms = Array.isArray(response.perms) ? response.perms : []
+  const roleIds = Array.isArray(response.role_id) ? response.role_id : []
+
   return typeof response.user_id === 'string'
     && typeof response.email === 'string'
-    && Array.isArray(response.role_id)
-    && response.role_id.every((permissionId) => typeof permissionId === 'string')
+    && ((perms.length === 0 && roleIds.length === 0) || (
+      perms.every((permissionId) => typeof permissionId === 'string')
+      || roleIds.every((permissionId) => typeof permissionId === 'string')))
 }
 
 export async function getAuthenticatedUser(): Promise<AuthenticatedUser> {
@@ -89,9 +94,15 @@ export async function getAuthenticatedUser(): Promise<AuthenticatedUser> {
     throw new HttpError(response.status, 'El servicio devolvió una identidad inválida.')
   }
 
+  const permissionIds = Array.isArray(body.perms)
+    ? body.perms
+    : Array.isArray(body.role_id)
+      ? body.role_id
+      : []
+
   return {
     userId: body.user_id,
     email: body.email,
-    permissionIds: body.role_id,
+    permissionIds,
   }
 }

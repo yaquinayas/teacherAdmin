@@ -4,8 +4,8 @@ import type { AcademicPeriod } from '../../../domain/academic/academicPeriod'
 import type { Course } from '../../../domain/academic/course'
 import type { AcademicGroup } from '../../../domain/academic/group'
 import type { TeachingContext, TeachingContextInput } from '../../../domain/academic/teachingContext'
-import { listAcademicPeriods } from '../../../infrastructure/academic/academicPeriodClient'
-import { listCourses } from '../../../infrastructure/academic/courseClient'
+import { getAcademicPeriod, listAcademicPeriods } from '../../../infrastructure/academic/academicPeriodClient'
+import { getCourse, listCourses } from '../../../infrastructure/academic/courseClient'
 import { getGroup, listGroups } from '../../../infrastructure/academic/groupClient'
 import {
   createTeachingContext, deleteTeachingContext, getTeachingContext,
@@ -18,6 +18,12 @@ const LIMIT = 20
 const emptyInput: TeachingContextInput = { teacher_id: '', academic_period_id: '', group_id: '' }
 const message = (error: unknown, conflict: string) => error instanceof HttpError && error.status === 409
   ? conflict : error instanceof Error ? error.message : 'No fue posible completar la operación.'
+
+interface ContextReferenceLabels {
+  periodCode: string
+  groupName: string
+  courseName: string
+}
 
 export function TeachingContextsPage() {
   const [items, setItems] = useState<TeachingContext[]>([])
@@ -41,10 +47,35 @@ export function TeachingContextsPage() {
   const [formCourseId, setFormCourseId] = useState('')
   const [formGroups, setFormGroups] = useState<AcademicGroup[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [referenceLabels, setReferenceLabels] = useState<Record<string, ContextReferenceLabels>>({})
+
+  const resolveReferenceLabels = async (contexts: TeachingContext[]) => {
+    const entries = await Promise.all(contexts.map(async (context) => {
+      const [period, group] = await Promise.all([
+        periods.find((item) => item.id === context.academic_period_id)
+          ?? getAcademicPeriod(context.academic_period_id),
+        getGroup(context.group_id),
+      ])
+      const course = courses.find((item) => item.id === group.course_id)
+        ?? await getCourse(group.course_id)
+
+      return [context.id, {
+        periodCode: period.code,
+        groupName: group.name,
+        courseName: course.name,
+      }] as const
+    }))
+
+    setReferenceLabels(Object.fromEntries(entries))
+  }
 
   const filters = { teacherId, academicPeriodId: periodId, courseId, groupId, active, limit: LIMIT, offset }
   const loadItems = useCallback(async () => {
-    try { setItems(await listTeachingContexts(filters)) }
+    try {
+      const contexts = await listTeachingContexts(filters)
+      setItems(contexts)
+      await resolveReferenceLabels(contexts)
+    }
     catch (requestError) { setError(message(requestError, 'No fue posible cargar los contextos.')) }
     finally { setIsLoading(false) }
   // Los valores del filtro se enumeran para evitar recrear la carga por la identidad del objeto.
@@ -61,7 +92,12 @@ export function TeachingContextsPage() {
   useEffect(() => {
     let current = true
     void listTeachingContexts(filters)
-      .then((result) => { if (current) setItems(result) })
+      .then(async (result) => {
+        if (current) {
+          setItems(result)
+          await resolveReferenceLabels(result)
+        }
+      })
       .catch((requestError: unknown) => { if (current) setError(message(requestError, 'No fue posible cargar los contextos.')) })
       .finally(() => { if (current) setIsLoading(false) })
     return () => { current = false }
@@ -101,7 +137,14 @@ export function TeachingContextsPage() {
     catch (requestError) { setError(message(requestError, 'La asignación entra en conflicto con un contexto existente.')) }
     finally { setIsSubmitting(false) }
   }
-  const view = async (id: string) => { setError(null); try { setSelected(await getTeachingContext(id)) } catch (requestError) { setError(message(requestError, 'No fue posible consultar el contexto.')) } }
+  const view = async (id: string) => {
+    setError(null)
+    try {
+      const context = await getTeachingContext(id)
+      setSelected(context)
+      if (!referenceLabels[id]) await resolveReferenceLabels([context])
+    } catch (requestError) { setError(message(requestError, 'No fue posible consultar el contexto.')) }
+  }
   const toggle = async (item: TeachingContext) => {
     setError(null)
     try {
@@ -128,9 +171,9 @@ export function TeachingContextsPage() {
     <p className="context-warning">Al inactivar un contexto deja de estar disponible para selección en la app docente. Para corregir una asignación, inactívela y cree una nueva; sus identificadores no son editables.</p>
     <div className="filters context-filters"><label>Docente (UUID)<input value={teacherId} onChange={(event) => changeFilter(setTeacherId, event.target.value)} placeholder="UUID del docente" /></label><label>Periodo<select value={periodId} onChange={(event) => changeFilter(setPeriodId, event.target.value)}><option value="">Todos</option>{periods.map((period) => <option key={period.id} value={period.id}>{period.code} — {period.label}</option>)}</select></label><label>Curso<select value={courseId} onChange={(event) => void changeCourseFilter(event.target.value)}><option value="">Todos</option>{courses.map((course) => <option key={course.id} value={course.id}>{course.code} — {course.name}</option>)}</select></label><label>Grupo<select value={groupId} disabled={!courseId} onChange={(event) => changeFilter(setGroupId, event.target.value)}><option value="">Todos</option>{filterGroups.map((group) => <option key={group.id} value={group.id}>{group.code} — {group.name}</option>)}</select></label><label>Estado<select value={active} onChange={(event) => changeFilter(setActive, event.target.value)}><option value="">Todos</option><option value="true">Activos</option><option value="false">Inactivos</option></select></label></div>
     {error && <p className="alert error" role="alert">{error}</p>}{notice && <p className="alert success" role="status">{notice}</p>}
-    <div className="table-container"><table><thead><tr><th>Docente</th><th>Periodo</th><th>Grupo</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>{!isLoading && !items.length && <tr><td colSpan={5} className="table-empty">No hay resultados.</td></tr>}{items.map((item) => <tr key={item.id}><td><code>{item.teacher_id}</code></td><td><code>{item.academic_period_id}</code></td><td><code>{item.group_id}</code></td><td><span className={`status-badge ${item.active ? 'active' : 'inactive'}`}>{item.active ? 'Activo' : 'Inactivo'}</span></td><td className="table-actions"><button type="button" onClick={() => void view(item.id)}>Consultar</button><button type="button" onClick={() => void toggle(item)}>{item.active ? 'Inactivar' : 'Activar'}</button><button type="button" className="danger-action" onClick={() => void remove(item)}>Eliminar</button></td></tr>)}</tbody></table>{isLoading && <p className="table-loading">Cargando contextos…</p>}</div>
+    <div className="table-container"><table><thead><tr><th>Docente</th><th>Periodo</th><th>Curso</th><th>Grupo</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>{!isLoading && !items.length && <tr><td colSpan={6} className="table-empty">No hay resultados.</td></tr>}{items.map((item) => <tr key={item.id}><td><code>{item.teacher_id}</code></td><td>{referenceLabels[item.id]?.periodCode ?? 'Cargando…'}</td><td>{referenceLabels[item.id]?.courseName ?? 'Cargando…'}</td><td>{referenceLabels[item.id]?.groupName ?? 'Cargando…'}</td><td><span className={`status-badge ${item.active ? 'active' : 'inactive'}`}>{item.active ? 'Activo' : 'Inactivo'}</span></td><td className="table-actions"><button type="button" onClick={() => void view(item.id)}>Consultar</button><button type="button" onClick={() => void toggle(item)}>{item.active ? 'Inactivar' : 'Activar'}</button><button type="button" className="danger-action" onClick={() => void remove(item)}>Eliminar</button></td></tr>)}</tbody></table>{isLoading && <p className="table-loading">Cargando contextos…</p>}</div>
     <Pagination offset={offset} limit={LIMIT} itemCount={items.length} disabled={isLoading} onOffsetChange={(value) => { setIsLoading(true); setOffset(value) }} />
     {showCreate && <div className="modal-backdrop" role="presentation"><section className="modal" role="dialog" aria-modal="true" aria-labelledby="context-form-title"><h2 id="context-form-title">Crear contexto de enseñanza</h2><p className="form-note">El servicio actual no lista docentes. Ingrese el UUID obtenido del mecanismo externo de usuarios.</p><form className="resource-form" onSubmit={submit}><label>Docente (UUID)<input required minLength={36} maxLength={36} value={form.teacher_id} onChange={(event) => setForm({ ...form, teacher_id: event.target.value })} /></label><label>Periodo activo<select required value={form.academic_period_id} onChange={(event) => setForm({ ...form, academic_period_id: event.target.value })}><option value="">Seleccione un periodo</option>{formPeriods.map((period) => <option key={period.id} value={period.id}>{period.code} — {period.label}</option>)}</select></label><label>Curso activo<select required value={formCourseId} onChange={(event) => void changeFormCourse(event.target.value)}><option value="">Seleccione un curso</option>{formCourses.map((course) => <option key={course.id} value={course.id}>{course.code} — {course.name}</option>)}</select></label><label>Grupo activo<select required disabled={!formCourseId} value={form.group_id} onChange={(event) => setForm({ ...form, group_id: event.target.value })}><option value="">Seleccione un grupo</option>{formGroups.map((group) => <option key={group.id} value={group.id}>{group.code} — {group.name}</option>)}</select></label><div className="form-actions"><button type="button" onClick={() => setShowCreate(false)}>Cancelar</button><button type="submit" className="primary-button" disabled={isSubmitting}>{isSubmitting ? 'Guardando…' : 'Crear contexto'}</button></div></form></section></div>}
-    {selected && <div className="modal-backdrop" role="presentation"><section className="modal" role="dialog" aria-modal="true" aria-labelledby="context-detail"><h2 id="context-detail">Detalle del contexto</h2><dl className="detail-list"><dt>ID</dt><dd><code>{selected.id}</code></dd><dt>Docente</dt><dd><code>{selected.teacher_id}</code></dd><dt>Periodo</dt><dd><code>{selected.academic_period_id}</code></dd><dt>Grupo</dt><dd><code>{selected.group_id}</code></dd><dt>Estado</dt><dd>{selected.active ? 'Activo' : 'Inactivo'}</dd></dl><p className="form-note">Los identificadores de esta asignación no se pueden editar.</p><div className="form-actions"><button type="button" onClick={() => setSelected(null)}>Cerrar</button></div></section></div>}
+    {selected && <div className="modal-backdrop" role="presentation"><section className="modal" role="dialog" aria-modal="true" aria-labelledby="context-detail"><h2 id="context-detail">Detalle del contexto</h2><dl className="detail-list"><dt>ID</dt><dd><code>{selected.id}</code></dd><dt>Docente</dt><dd><code>{selected.teacher_id}</code></dd><dt>Periodo</dt><dd>{referenceLabels[selected.id]?.periodCode ?? 'Cargando…'} <code>{selected.academic_period_id}</code></dd><dt>Curso</dt><dd>{referenceLabels[selected.id]?.courseName ?? 'Cargando…'}</dd><dt>Grupo</dt><dd>{referenceLabels[selected.id]?.groupName ?? 'Cargando…'} <code>{selected.group_id}</code></dd><dt>Estado</dt><dd>{selected.active ? 'Activo' : 'Inactivo'}</dd></dl><p className="form-note">Los identificadores de esta asignación no se pueden editar.</p><div className="form-actions"><button type="button" onClick={() => setSelected(null)}>Cerrar</button></div></section></div>}
   </section>
 }

@@ -18,13 +18,11 @@ PRESUPUESTO GENERAL
 - El servicio de identidad disponible expone POST /auth/api/login,
   GET /auth/api/me, POST /auth/api/refresh, POST /auth/api/register,
   GET /auth/api/.well-known/jwks.json y GET /health/ping.
-- El contrato actual no permite comprobar de forma fiable que un usuario sea
-  administrador: role_id y el claim perms contienen UUID de permisos, pero no
-  sus nombres, y /auth/api/me solo valida autenticación.
-- Como medida temporal, el frontend puede comparar los UUID devueltos por
-  /auth/api/me con una lista configurada de permisos administrativos. Esta
-  comprobación no sustituye la autorización del backend ni habilita por sí sola
-  acciones administrativas reales.
+- El servicio de identidad devuelve nombres de permisos efectivos en perms y
+  protege cada endpoint administrativo con el permiso correspondiente.
+- El frontend controla la visibilidad de módulos y acciones con esos nombres.
+  Esta comprobación visual complementa, pero no sustituye, la autorización del
+  backend.
 - No se implementan endpoints nuevos ni acceso directo a PostgreSQL.
 - La prioridad es funcionalidad administrativa segura y consistente, con UX de
   administración para CRUD, cambio de estado, filtros, validaciones y manejo de
@@ -40,24 +38,23 @@ SPRINT 1 - FUNDACIÓN TÉCNICA Y AUTENTICACIÓN
 
 Objetivo:
 - preparar la base de la app y proteger cada vista administrativa con
-  autenticación real usando JWT RS256 emitido por el servicio de identidad,
-  dejando explícita la limitación actual de autorización administrativa.
+  autenticación real usando JWT RS256 y permisos efectivos emitidos por el
+  servicio de identidad.
 
 Alcanzables:
 - [COMPLETADO] estructura de app en React/Vite con routing, layout y navegación
   principal.
 - [COMPLETADO] shell de administración con módulos: configuración académica, catálogo
-  pedagógico, sugerencias y sesiones.
+  pedagógico, seguridad, sugerencias y sesiones.
 - [COMPLETADO] formulario de acceso integrado con POST /auth/api/login y manejo de la
   respuesta de tokens, expires_in, 401 en texto plano y errores 500 no
   necesariamente uniformes.
 - [COMPLETADO] almacenamiento de access_token, refresh_token y expires_in para el flujo de
   sesión local.
 - [COMPLETADO] interceptor HTTP para adjuntar Authorization: Bearer <JWT>.
-- [COMPLETADO] consulta de identidad mediante GET /auth/api/me, tratando user_id y email
-  como identidad autenticada y role_id como lista de UUID de permisos.
-- [COMPLETADO] guard de rutas protegidas con comprobación temporal de UUID administrativos
-  configurados y redirección a acceso denegado.
+- [COMPLETADO] consulta de identidad mediante GET /auth/api/me, tratando user_id, email y
+  perms como fuente de identidad y permisos efectivos.
+- [COMPLETADO] guard de rutas protegidas y visibilidad de acciones según nombres de permisos.
 - [COMPLETADO] renovación anticipada usando exp/expires_in y POST /auth/api/refresh; después
   de un único 401, reintentar tras renovar y sustituir ambos tokens.
 - [COMPLETADO] cierre de sesión local cuando refresh responda 401; el backend no dispone de
@@ -69,25 +66,18 @@ Alcanzables:
 - [COMPLETADO] estado de carga, error y fallback mínimo en la pantalla de autenticación.
 
 Entregable principal:
-- sesión autenticada funcional y acceso visual restringido temporalmente por
-  UUID de permisos configurados.
+- sesión autenticada funcional y acceso visual restringido por permisos efectivos.
 
 Fuera de alcance en este sprint:
 - gestión de tipos de periodo, periodos y cursos.
 - lógica de catálogos pedagógicos y sugerencias.
 
 Criterio de cierre:
-- un usuario sin un UUID administrativo configurado no llega a los módulos;
-- un usuario reconocido temporalmente puede cargar la base del panel y
+- un usuario sin permisos administrativos no llega a los módulos protegidos;
+- un usuario autorizado puede cargar la base del panel y
   visualizar el estado de /health/ping;
 - la renovación sustituye access_token y refresh_token, y un refresh inválido
   elimina la sesión local.
-
-Dependencia para habilitar acciones administrativas reales:
-- definir un permiso administrativo verificable y exigirlo en los endpoints
-  del backend. Hasta entonces, la restricción del frontend es solo una medida
-  temporal de navegación y no una garantía de seguridad.
-
 
 SPRINT 2 - CONFIGURACIÓN ACADÉMICA BASE
 ========================================
@@ -273,6 +263,34 @@ Criterio de cierre:
   backend no documentado.
 
 
+SPRINT 8 - GESTIÓN DE USUARIOS, ROLES Y PERMISOS
+=================================================
+
+Objetivo:
+- incorporar la administración de identidad habilitada por el contrato actual
+  del servicio de autenticación.
+
+Alcanzables:
+- [COMPLETADO] listado, búsqueda, ordenamiento, paginación y detalle de usuarios.
+- [COMPLETADO] creación y eliminación de usuarios según users.create y users.delete.
+- [COMPLETADO] asignación y retiro idempotente de roles mediante users.roles.manage.
+- [COMPLETADO] listado, detalle, creación, actualización y eliminación de roles.
+- [COMPLETADO] asignación y retiro idempotente de permisos mediante
+  roles.permissions.manage.
+- [COMPLETADO] listado, detalle, creación, actualización y eliminación de permisos.
+- [COMPLETADO] validación de nombres en minúsculas y convención recurso.accion.
+- [COMPLETADO] ocultado de módulos y acciones según los nombres incluidos en perms.
+- [COMPLETADO] confirmación de eliminaciones y manejo de conflictos 409.
+
+Entregable principal:
+- módulo de seguridad para administrar usuarios, roles y permisos sin exponer
+  password_hash ni ofrecer operaciones inexistentes.
+
+Criterio de cierre:
+- un administrador puede operar únicamente las acciones autorizadas por sus
+  permisos efectivos y gestionar las asignaciones soportadas por el backend.
+
+
 NO INCLUIDO EN EL ROADMAP ACTUAL
 ===============================
 
@@ -282,8 +300,7 @@ actual y no deben incorporarse como entregables de este roadmap:
 - registro público de usuarios desde el panel y creación directa de
   administradores.
 - logout con invalidación en servidor o revocación/listado de sesiones.
-- creación, edición o eliminación de usuarios y docentes.
-- asignación o gestión de roles/permissions desde el panel.
+- actualización, bloqueo o activación de usuarios.
 - edición o borrado administrativo de sesiones, segmentos o eventos.
 - reportes agregados, indicadores, exportaciones ni dashboards de esfuerzo.
 - consultas con total, next_page ni paginación basada en metadatos no presentes.

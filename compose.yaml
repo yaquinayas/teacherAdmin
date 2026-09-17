@@ -1,0 +1,11 @@
+services:
+  admin:
+    build:
+      context: .
+      args:
+        VITE_ACTIVITY_API_BASE_URL: ${VITE_ACTIVITY_API_BASE_URL:-http://localhost:8082}
+        VITE_AUTH_API_BASE_URL: ${VITE_AUTH_API_BASE_URL:-http://localhost:8080}
+        VITE_ADMIN_PERMISSION_IDS: ${VITE_ADMIN_PERMISSION_IDS:-activitytracking.admin}
+    ports:
+      - "5173:8080"
+    restart: unless-stopped

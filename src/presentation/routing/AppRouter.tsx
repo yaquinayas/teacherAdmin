@@ -11,6 +11,7 @@ import { AcademicConfigurationPage } from '../pages/academic/AcademicConfigurati
 import { CatalogConfigurationPage } from '../pages/catalog/CatalogConfigurationPage'
 import { ActivitySuggestionsPage } from '../pages/review/ActivitySuggestionsPage'
 import { ActivitySessionsPage } from '../pages/session/ActivitySessionsPage'
+import { AdminManagementPage } from '../pages/admin/AdminManagementPage'
 
 const navigationItems: NavigationItem[] = [
   {
@@ -24,6 +25,12 @@ const navigationItems: NavigationItem[] = [
     matchPrefix: '/catalogo-pedagogico/',
     label: 'Catálogo pedagógico',
     description: 'Modelos, categorías, actividades, relaciones y disponibilidades.',
+  },
+  {
+    path: '/seguridad/usuarios',
+    matchPrefix: '/seguridad/',
+    label: 'Seguridad',
+    description: 'Gestión de usuarios, roles y permisos.',
   },
   {
     path: '/sugerencias',
@@ -46,7 +53,7 @@ function normalizePath(pathname: string) {
 }
 
 export function AppRouter() {
-  const { accessDenied, isAdmin, isLoadingSession, logout, session, user } = useAuth()
+  const { accessDenied, hasPermission, isAdmin, isLoadingSession, logout, session, user } = useAuth()
   const [currentPath, setCurrentPath] = useState(() => normalizePath(window.location.pathname))
 
   useEffect(() => {
@@ -80,11 +87,15 @@ export function AppRouter() {
   const activeItem = navigationItems.find((item) => (
     item.path === currentPath || (item.matchPrefix && currentPath.startsWith(item.matchPrefix))
   ))
+  const visibleNavigationItems = navigationItems.filter((item) => (
+    item.matchPrefix !== '/seguridad/'
+    || ['users.read', 'roles.read', 'permissions.read'].some(hasPermission)
+  ))
 
   return (
     <AdminLayout
       currentPath={currentPath}
-      navigationItems={navigationItems}
+      navigationItems={visibleNavigationItems}
       onNavigate={navigate}
       userEmail={user?.email}
       onLogout={logout}
@@ -93,6 +104,8 @@ export function AppRouter() {
         <AcademicConfigurationPage currentPath={currentPath} onNavigate={navigate} />
       ) : currentPath.startsWith('/catalogo-pedagogico/') ? (
         <CatalogConfigurationPage currentPath={currentPath} onNavigate={navigate} />
+      ) : currentPath.startsWith('/seguridad/') ? (
+        <AdminManagementPage currentPath={currentPath} onNavigate={navigate} />
       ) : currentPath === '/sugerencias' ? (
         <ActivitySuggestionsPage />
       ) : currentPath === '/sesiones' ? (

@@ -8,6 +8,7 @@ export interface AuthContextValue {
   isLoadingSession: boolean
   isAdmin: boolean
   accessDenied: boolean
+  hasPermission: (permission: string) => boolean
   login: (credentials: LoginCredentials) => Promise<void>
   logout: () => void
 }
