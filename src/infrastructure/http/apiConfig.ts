@@ -1,6 +1,17 @@
-const activityApiBaseUrl = import.meta.env.VITE_ACTIVITY_API_BASE_URL?.replace(/\/$/, '')
-const authApiBaseUrl = import.meta.env.VITE_AUTH_API_BASE_URL?.replace(/\/$/, '')
-const adminPermissionIds = (import.meta.env.VITE_ADMIN_PERMISSION_IDS ?? '')
+declare global {
+  interface Window {
+    __APP_CONFIG__?: {
+      VITE_ACTIVITY_API_BASE_URL?: string
+      VITE_AUTH_API_BASE_URL?: string
+      VITE_ADMIN_PERMISSION_IDS?: string
+    }
+  }
+}
+
+const config = import.meta.env.DEV ? import.meta.env : window.__APP_CONFIG__
+const activityApiBaseUrl = config?.VITE_ACTIVITY_API_BASE_URL?.replace(/\/$/, '')
+const authApiBaseUrl = config?.VITE_AUTH_API_BASE_URL?.replace(/\/$/, '')
+const adminPermissionIds = (config?.VITE_ADMIN_PERMISSION_IDS ?? '')
   .split(',')
   .map((permissionId: string) => permissionId.trim())
   .filter(Boolean)

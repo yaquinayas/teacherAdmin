@@ -21,16 +21,26 @@ Construir y ejecutar el panel con Docker Compose:
 docker compose up --build
 ```
 
-El panel queda disponible en `http://localhost:4173`. Las variables `VITE_*` se
-inyectan durante la construcción de la imagen; si se modifican, es necesario
-reconstruirla con `docker compose up --build`.
+El panel queda disponible en `http://localhost:5173`. Compose toma las variables
+del archivo `.env` y las pasa al contenedor en ejecución. Nginx genera
+`runtime-config.js` al arrancar; si se modifican las variables, recrear el
+contenedor con `docker compose up -d --force-recreate`.
 
 Para construir y ejecutar directamente con Docker:
 
 ```bash
 docker build -t activity-tracking-admin .
-docker run --rm -p 4173:80 activity-tracking-admin
+docker run --rm --env-file .env -p 5173:8080 activity-tracking-admin
 ```
+
+En Cloud Run, configurar el puerto del contenedor en `8080` y definir
+`VITE_ACTIVITY_API_BASE_URL` y `VITE_AUTH_API_BASE_URL` con las URL públicas
+de los servicios. `VITE_ADMIN_PERMISSION_IDS` tiene como valor predeterminado
+`activitytracking.admin`. Estas variables se leen al arrancar el contenedor;
+no es necesario reconstruir la imagen para cambiarlas. Las URL se utilizan
+desde el navegador, y la configuración generada es pública.
+
+`npm run dev` continúa leyendo las variables del archivo `.env` mediante Vite.
 
 El frontend no almacena claves JWT. Recibe el token emitido por el servicio de
 identidad y lo envía al backend mediante `Authorization: Bearer <JWT>`.
