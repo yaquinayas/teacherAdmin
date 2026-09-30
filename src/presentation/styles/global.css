@@ -104,11 +104,14 @@ tbody tr:last-child td { border-bottom: 0; }
 .hierarchy-item strong { overflow-wrap: anywhere; font-size: .9rem; }
 .suggestion-filters { display: grid; grid-template-columns: repeat(4,minmax(10rem,1fr)) auto; }
 .session-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.telemetry-filters, .health-data-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
 .suggestion-filters label:first-child, .session-filters label:first-child { flex: initial; }
 .filters > .primary-button { align-self: end; min-height: 2.6rem; }
 .status-pending, .status-started, .status-paused { color: #854a0e; background: #fef0c7; }
 .status-approved, .status-completed { color: #067647; background: #dcfae6; }
 .status-rejected, .status-cancelled { color: #b42318; background: #fee4e2; }
+.status-active { color: #175cd3; background: #d1e9ff; }
+.status-crashed { color: #b42318; background: #fee4e2; }
 .capture-badge { display: inline-block; padding: .2rem .45rem; border-radius: .35rem; font-size: .75rem; font-weight: 800; }
 .capture-badge.live { color: #175cd3; background: #d1e9ff; }
 .capture-badge.retrospective { color: #6938ef; background: #ebe9fe; }
@@ -122,6 +125,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .timeline article p { margin: .35rem 0 0; color: #667085; }
 .timeline-index { display: grid; width: 1.75rem; height: 1.75rem; place-items: center; border-radius: 50%; color: #3730a3; background: #eef2ff; font-size: .75rem; font-weight: 800; }
 .timeline pre { overflow-x: auto; margin-bottom: 0; padding: .75rem; border-radius: .4rem; background: #f8fafc; font-size: .75rem; }
+.json-value { overflow: auto; max-width: 100%; max-height: 20rem; margin: 0; padding: .75rem; border-radius: .4rem; background: #f8fafc; font-size: .75rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .admin-filters { display: grid; grid-template-columns: minmax(14rem, 1fr) repeat(2, minmax(9rem, auto)) auto; }
 .admin-filters label:first-child { flex: initial; }
 .assignment-list { display: grid; gap: .5rem; margin: 1rem 0; }
@@ -139,7 +143,7 @@ tbody tr:last-child td { border-bottom: 0; }
   .form-grid { grid-template-columns: 1fr; }
   .context-filters { grid-template-columns: 1fr; }
   .catalog-filters, .availability-filters { grid-template-columns: 1fr; }
-  .suggestion-filters, .session-filters { grid-template-columns: 1fr; }
+  .suggestion-filters, .session-filters, .telemetry-filters, .health-data-filters { grid-template-columns: 1fr; }
   .admin-filters, .assignment-control { grid-template-columns: 1fr; }
   .hierarchy-item { grid-template-columns: 1fr; }
   .hierarchy-item > span:not(.status-badge) { display: none; }

@@ -12,6 +12,8 @@ import { CatalogConfigurationPage } from '../pages/catalog/CatalogConfigurationP
 import { ActivitySuggestionsPage } from '../pages/review/ActivitySuggestionsPage'
 import { ActivitySessionsPage } from '../pages/session/ActivitySessionsPage'
 import { AdminManagementPage } from '../pages/admin/AdminManagementPage'
+import { TelemetrySessionsPage } from '../pages/telemetry/TelemetrySessionsPage'
+import { HealthDataPage } from '../pages/health/HealthDataPage'
 
 const navigationItems: NavigationItem[] = [
   {
@@ -41,6 +43,16 @@ const navigationItems: NavigationItem[] = [
     path: '/sesiones',
     label: 'Sesiones',
     description: 'Consulta del historial y detalle de sesiones.',
+  },
+  {
+    path: '/telemetria',
+    label: 'Telemetría',
+    description: 'Consulta de sesiones recibidas por el servicio de telemetría.',
+  },
+  {
+    path: '/wear',
+    label: 'Wear / Salud',
+    description: 'Consulta de frecuencia cardíaca y pasos de docentes.',
   },
 ]
 
@@ -110,6 +122,10 @@ export function AppRouter() {
         <ActivitySuggestionsPage />
       ) : currentPath === '/sesiones' ? (
         <ActivitySessionsPage />
+      ) : currentPath === '/telemetria' ? (
+        <TelemetrySessionsPage />
+      ) : currentPath === '/wear' ? (
+        <HealthDataPage />
       ) : activeItem ? (
         <ModulePage title={activeItem.label} description={activeItem.description} />
       ) : (

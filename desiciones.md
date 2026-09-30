@@ -18,3 +18,10 @@
 - Los controles de filtros y formularios limitan su ancho al contenedor para evitar que opciones extensas desborden modales o cuadrículas.
 - Los filtros de sesiones usan columnas responsivas para adaptarse a anchos intermedios y móviles.
 - El selector de docente se integra en la cuadrícula responsiva de filtros de sesiones.
+
+## 2026-09-30 — Módulos de telemetría y Wear
+
+- Telemetría usa una URL independiente configurada mediante `VITE_TELEMETRY_API_BASE_URL` porque corresponde a otro servicio.
+- El cliente de telemetría no transmite el JWT mientras sus endpoints no implementen middleware de autorización; la interfaz muestra esta limitación de seguridad.
+- Wear consulta `GET /health-data` desde activity service y exige docente, tipo y rango de hasta 31 días.
+- Los registros variables de telemetría y salud se presentan como JSON de solo lectura para no asumir campos no documentados.

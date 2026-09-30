@@ -3,6 +3,7 @@ declare global {
     __APP_CONFIG__?: {
       VITE_ACTIVITY_API_BASE_URL?: string
       VITE_AUTH_API_BASE_URL?: string
+      VITE_TELEMETRY_API_BASE_URL?: string
       VITE_ADMIN_PERMISSION_IDS?: string
     }
   }
@@ -11,6 +12,7 @@ declare global {
 const config = import.meta.env.DEV ? import.meta.env : window.__APP_CONFIG__
 const activityApiBaseUrl = config?.VITE_ACTIVITY_API_BASE_URL?.replace(/\/$/, '')
 const authApiBaseUrl = config?.VITE_AUTH_API_BASE_URL?.replace(/\/$/, '')
+const telemetryApiBaseUrl = config?.VITE_TELEMETRY_API_BASE_URL?.replace(/\/$/, '')
 const adminPermissionIds = (config?.VITE_ADMIN_PERMISSION_IDS ?? '')
   .split(',')
   .map((permissionId: string) => permissionId.trim())
@@ -24,8 +26,13 @@ if (!authApiBaseUrl) {
   throw new Error('VITE_AUTH_API_BASE_URL is required')
 }
 
+if (!telemetryApiBaseUrl) {
+  throw new Error('VITE_TELEMETRY_API_BASE_URL is required')
+}
+
 export const apiConfig = {
   activityBaseUrl: activityApiBaseUrl,
   authBaseUrl: authApiBaseUrl,
+  telemetryBaseUrl: telemetryApiBaseUrl,
   adminPermissionIds,
 } as const
