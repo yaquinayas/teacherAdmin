@@ -23,5 +23,6 @@
 
 - Telemetría usa una URL independiente configurada mediante `VITE_TELEMETRY_API_BASE_URL` porque corresponde a otro servicio.
 - El cliente de telemetría transmite el JWT mediante el flujo HTTP autenticado porque sus endpoints exigen el permiso administrativo configurado.
-- Wear consulta `GET /health-data` desde su propio servicio, configurado mediante `VITE_WEAR_API_BASE_URL`, y exige docente, tipo y rango de hasta 31 días.
+- Wear consulta `GET /health-data` desde su propio servicio, configurado mediante `VITE_WEAR_API_BASE_URL`; exige tipo y rango de hasta 31 días, mientras el docente es opcional para administradores.
 - Los registros variables de telemetría y salud se presentan como JSON de solo lectura para no asumir campos no documentados.
+- Wear carga al abrir los pasos de todos los docentes de los últimos 30 días; el backend los ordena desde el registro más reciente.

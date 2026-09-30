@@ -34,7 +34,6 @@ async function wearApiRequest<T>(path: string): Promise<T> {
 
 export function getHealthData(filters: HealthDataFilters) {
   const query = new URLSearchParams({
-    teacher_id: filters.teacherId,
     data_type: filters.dataType,
     from: filters.from,
     to: filters.to,
@@ -43,6 +42,7 @@ export function getHealthData(filters: HealthDataFilters) {
     limit: String(filters.limit),
     offset: String(filters.offset),
   })
+  if (filters.teacherId) query.set('teacher_id', filters.teacherId)
   if (filters.dataOrigin.trim()) query.set('data_origin', filters.dataOrigin.trim())
   return wearApiRequest<HealthDataResult>(`/health-data?${query}`)
 }

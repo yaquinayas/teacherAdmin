@@ -9,20 +9,27 @@ import { Pagination } from '../../components/academic/Pagination'
 import { requestMessage } from '../catalog/catalogPageSupport'
 
 const LIMIT = 100
-const initial: HealthDataFilters = { teacherId: '', dataType: 'STEPS', from: '', to: '', dataOrigin: '', timeBasis: 'OCCURRED', quality: 'ALL', limit: LIMIT, offset: 0 }
+const RECENT_DAYS = 30
+const now = new Date()
+const recentFrom = new Date(now.getTime() - RECENT_DAYS * 24 * 60 * 60 * 1000)
+const toLocalInput = (value: Date) => {
+  const local = new Date(value.getTime() - value.getTimezoneOffset() * 60 * 1000)
+  return local.toISOString().slice(0, 16)
+}
+const initial: HealthDataFilters = { teacherId: '', dataType: 'STEPS', from: toLocalInput(recentFrom), to: toLocalInput(now), dataOrigin: '', timeBasis: 'OCCURRED', quality: 'ALL', limit: LIMIT, offset: 0 }
+const initialFilters: HealthDataFilters = { ...initial, from: recentFrom.toISOString(), to: now.toISOString() }
 const toRfc = (value: string) => new Date(value).toISOString()
 
 export function HealthDataPage() {
   const [teachers, setTeachers] = useState<Teacher[]>([])
   const [draft, setDraft] = useState(initial)
-  const [filters, setFilters] = useState<HealthDataFilters | null>(null)
+  const [filters, setFilters] = useState<HealthDataFilters>(initialFilters)
   const [result, setResult] = useState<HealthDataResult | null>(null)
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => { void listTeachers().then(setTeachers).catch(() => setError('No fue posible cargar los docentes.')) }, [])
   useEffect(() => {
-    if (!filters) return
     let current = true
     setLoading(true)
     void getHealthData(filters).then((value) => { if (current) setResult(value) }).catch((requestError) => { if (current) setError(requestMessage(requestError, 'No fue posible consultar los datos de salud.')) }).finally(() => { if (current) setLoading(false) })
@@ -43,7 +50,7 @@ export function HealthDataPage() {
     <div className="resource-heading"><div><p className="eyebrow">Consulta administrativa</p><h1>Datos de salud Wear</h1></div></div>
     <p className="readonly-note">Consulta de frecuencia cardíaca y pasos recibidos desde Health Connect. El rango usa intervalo [desde, hasta) y no puede superar 31 días.</p>
     <form className="filters health-data-filters" onSubmit={apply}>
-      <label>Docente<select required value={draft.teacherId} onChange={(event) => setDraft({ ...draft, teacherId: event.target.value })}><option value="">Seleccione</option>{teachers.map((teacher) => <option key={teacher.id} value={teacher.id}>{teacher.email}</option>)}</select></label>
+      <label>Docente<select value={draft.teacherId} onChange={(event) => setDraft({ ...draft, teacherId: event.target.value })}><option value="">Todos</option>{teachers.map((teacher) => <option key={teacher.id} value={teacher.id}>{teacher.email}</option>)}</select></label>
       <label>Tipo<select value={draft.dataType} onChange={(event) => setDraft({ ...draft, dataType: event.target.value as HealthDataFilters['dataType'] })}><option value="STEPS">Pasos</option><option value="HEART_RATE">Frecuencia cardíaca</option></select></label>
       <label>Desde<input required type="datetime-local" value={draft.from} onChange={(event) => setDraft({ ...draft, from: event.target.value })} /></label>
       <label>Hasta<input required type="datetime-local" value={draft.to} onChange={(event) => setDraft({ ...draft, to: event.target.value })} /></label>
@@ -53,12 +60,11 @@ export function HealthDataPage() {
       <button className="primary-button" disabled={loading}>{loading ? 'Consultando…' : 'Consultar'}</button>
     </form>
     {error && <p className="alert error">{error}</p>}
-    {result && <p className="readonly-note">Docente: {result.teacher_email ?? result.teacher_id} · Tipo: {result.data_type}</p>}
-    <div className="table-container"><table><thead><tr><th>Registrado</th><th>Calidad</th><th>Registro recibido</th></tr></thead><tbody>
-      {!loading && filters && !result?.items.length && <tr><td colSpan={3} className="table-empty">No hay datos en el rango consultado.</td></tr>}
-      {!filters && <tr><td colSpan={3} className="table-empty">Seleccione docente, tipo y rango para consultar.</td></tr>}
-      {result?.items.map((item) => <tr key={item.id}><td><DateTimeValue value={item.recorded_at} /></td><td>{item.quality_flags.join(', ') || 'Sin marcas'}</td><td><pre className="json-value">{JSON.stringify(item.record, null, 2)}</pre></td></tr>)}
+    {result && <p className="readonly-note">Docente: {result.teacher_email ?? result.teacher_id ?? 'Todos'} · Tipo: {result.data_type}</p>}
+    <div className="table-container"><table><thead><tr><th>Docente</th><th>Registrado</th><th>Calidad</th><th>Registro recibido</th></tr></thead><tbody>
+      {!loading && !result?.items.length && <tr><td colSpan={4} className="table-empty">No hay datos en el rango consultado.</td></tr>}
+      {result?.items.map((item) => <tr key={item.id}><td>{item.teacher_email ?? item.teacher_id ?? result.teacher_email ?? result.teacher_id ?? '—'}</td><td><DateTimeValue value={item.recorded_at} /></td><td>{item.quality_flags.join(', ') || 'Sin marcas'}</td><td><pre className="json-value">{JSON.stringify(item.record, null, 2)}</pre></td></tr>)}
     </tbody></table>{loading && <p className="table-loading">Consultando datos de salud…</p>}</div>
-    {filters && result && <Pagination offset={result.offset} limit={result.limit} itemCount={result.items.length} disabled={loading} onOffsetChange={(offset) => setFilters({ ...filters, offset })} />}
+    {result && <Pagination offset={result.offset} limit={result.limit} itemCount={result.items.length} disabled={loading} onOffsetChange={(offset) => setFilters({ ...filters, offset })} />}
   </section>
 }
