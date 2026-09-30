@@ -1,4 +1,5 @@
 import type { TelemetrySession, TelemetrySessionPage } from '../../domain/telemetry/telemetrySession'
+import { authenticatedFetch } from '../http/authenticatedFetch'
 import { apiConfig } from '../http/apiConfig'
 import { HttpError } from '../http/httpError'
 
@@ -12,7 +13,7 @@ export interface TelemetrySessionFilters {
 }
 
 async function telemetryRequest<T>(path: string): Promise<T> {
-  const response = await fetch(`${apiConfig.telemetryBaseUrl}${path}`)
+  const response = await authenticatedFetch(`${apiConfig.telemetryBaseUrl}${path}`)
   if (!response.ok) {
     const message = await response.text().catch(() => '')
     throw new HttpError(response.status, message || 'No fue posible completar la solicitud de telemetría.')

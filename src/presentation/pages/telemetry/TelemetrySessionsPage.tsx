@@ -57,7 +57,7 @@ export function TelemetrySessionsPage() {
 
   return <section className="resource-page">
     <div className="resource-heading"><div><p className="eyebrow">Consulta administrativa</p><h1>Telemetría</h1></div></div>
-    <p className="context-warning">El servicio de telemetría todavía no protege estas rutas con autorización. No debe exponerse públicamente hasta implementar el middleware administrativo.</p>
+    <p className="readonly-note">Vista administrativa de solo lectura. Las consultas requieren un JWT con el permiso administrativo configurado.</p>
     <form className="filters telemetry-filters" onSubmit={apply}>
       <label>Docente<select value={draft.teacherId} onChange={(event) => setDraft({ ...draft, teacherId: event.target.value })}><option value="">Todos</option>{teachers.map((teacher) => <option key={teacher.id} value={teacher.id}>{teacher.email}</option>)}</select></label>
       <label>Estado<select value={draft.status} onChange={(event) => setDraft({ ...draft, status: event.target.value })}><option value="">Todos</option>{['ACTIVE', 'COMPLETED', 'CRASHED'].map((status) => <option key={status}>{status}</option>)}</select></label>
