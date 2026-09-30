@@ -6,9 +6,9 @@ TypeScript y Vite.
 ## Configuración local
 
 1. Copiar `.env.example` como `.env`.
-2. Configurar `VITE_ACTIVITY_API_BASE_URL`, `VITE_AUTH_API_BASE_URL` y
-   `VITE_TELEMETRY_API_BASE_URL` con las URL de los servicios de actividad,
-   identidad y telemetría.
+2. Configurar `VITE_ACTIVITY_API_BASE_URL`, `VITE_AUTH_API_BASE_URL`,
+   `VITE_TELEMETRY_API_BASE_URL` y `VITE_WEAR_API_BASE_URL` con las URL de los
+   servicios de actividad, identidad, telemetría y Wear.
 3. Configurar `VITE_ADMIN_PERMISSION_IDS` con uno o varios permisos administrativos
    separados por comas.
 4. Instalar dependencias con `npm install`.
@@ -36,7 +36,8 @@ docker run --rm --env-file .env -p 5173:8080 activity-tracking-admin
 
 En Cloud Run, configurar el puerto del contenedor en `8080` y definir
 `VITE_ACTIVITY_API_BASE_URL`, `VITE_AUTH_API_BASE_URL` y
-`VITE_TELEMETRY_API_BASE_URL` con las URL públicas de los servicios.
+`VITE_TELEMETRY_API_BASE_URL` y `VITE_WEAR_API_BASE_URL` con las URL públicas
+de los servicios.
 `VITE_ADMIN_PERMISSION_IDS` tiene como valor predeterminado
 `activitytracking.admin`. Estas variables se leen al arrancar el contenedor;
 no es necesario reconstruir la imagen para cambiarlas. Las URL se utilizan
