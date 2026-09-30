@@ -1,6 +1,7 @@
 export interface TeachingContext {
   id: string
   teacher_id: string
+  teacher_email: string | null
   academic_period_id: string
   group_id: string
   course_id?: string

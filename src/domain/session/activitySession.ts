@@ -9,7 +9,7 @@ export interface SessionEvent {
   id?: string; device_id: string; sequence_number: number; event_type: string; occurred_at: string; payload: unknown
 }
 export interface ActivitySession {
-  id: string; teaching_context_id: string; teacher_id?: string; state: SessionState; capture_mode: CaptureMode
+  id: string; teaching_context_id: string; teacher_id: string; teacher_email: string | null; state: SessionState; capture_mode: CaptureMode
   started_at: string; ended_at: string | null; total_duration_seconds: number | null; segment_count: number
   period?: SessionReference; course?: SessionReference; group?: SessionReference
   version?: number; created_at?: string; updated_at?: string

@@ -4,6 +4,7 @@ export interface SuggestionReference { id?: string; code?: string; name?: string
 export interface ActivitySuggestion {
   id: string
   teacher_id: string
+  teacher_email: string | null
   teaching_context_id: string
   model?: SuggestionReference
   category?: SuggestionReference
