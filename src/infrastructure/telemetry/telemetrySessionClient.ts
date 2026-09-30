@@ -1,4 +1,4 @@
-import type { TelemetrySession, TelemetrySessionPage } from '../../domain/telemetry/telemetrySession'
+import type { TelemetrySession, TelemetrySessionPage, TelemetryTimelinePage } from '../../domain/telemetry/telemetrySession'
 import { authenticatedFetch } from '../http/authenticatedFetch'
 import { apiConfig } from '../http/apiConfig'
 import { HttpError } from '../http/httpError'
@@ -8,6 +8,14 @@ export interface TelemetrySessionFilters {
   status: string
   startedFrom: string
   startedTo: string
+  page: number
+  pageSize: number
+}
+
+export interface TelemetryTimelineFilters {
+  eventType: string
+  occurredFrom: string
+  occurredTo: string
   page: number
   pageSize: number
 }
@@ -32,3 +40,11 @@ function query(filters: TelemetrySessionFilters) {
 
 export const listTelemetrySessions = (filters: TelemetrySessionFilters) => telemetryRequest<TelemetrySessionPage>(`/admin/telemetry_sessions?${query(filters)}`)
 export const getTelemetrySession = (id: string) => telemetryRequest<TelemetrySession>(`/admin/telemetry_sessions/${id}`)
+
+export function getTelemetryTimeline(id: string, filters: TelemetryTimelineFilters) {
+  const params = new URLSearchParams({ page: String(filters.page), page_size: String(filters.pageSize) })
+  if (filters.eventType.trim()) params.set('event_type', filters.eventType.trim())
+  if (filters.occurredFrom) params.set('occurred_from', filters.occurredFrom)
+  if (filters.occurredTo) params.set('occurred_to', filters.occurredTo)
+  return telemetryRequest<TelemetryTimelinePage>(`/admin/telemetry_sessions/${id}/timeline?${params}`)
+}
